@@ -1,0 +1,220 @@
+import { Injectable, signal, computed, inject } from '@angular/core';
+import {
+  RoomPhase,
+  RoundSubPhase,
+  ConnectionState,
+  Player,
+  RoundData,
+  AnswerEntry,
+  ServerError,
+  FinalScore
+} from '../models/hub-types';
+
+@Injectable({ providedIn: 'root' })
+export class GameStateService {
+  // Core state
+  readonly roomCode = signal<string | null>(null);
+  readonly phase = signal<RoomPhase>('Lobby');
+  readonly players = signal<Player[]>([]);
+  readonly currentRound = signal(0);
+  readonly totalRounds = signal(5);
+
+  // Per-round data
+  readonly currentPrompt = signal<string | null>(null);
+  readonly currentCategory = signal<string | null>(null);
+  readonly answers = signal<AnswerEntry[]>([]);
+  readonly scores = signal<Record<string, number>>({});
+  readonly roundSubPhase = signal<RoundSubPhase>('Submitting');
+
+  // Timer state
+  readonly timerSecondsRemaining = signal(0);
+  readonly timerTotalSeconds = signal(0);
+
+  // Connection state
+  readonly isConnected = signal(false);
+  readonly error = signal<ServerError | null>(null);
+  readonly isHost = signal(false);
+
+  // Player name (for current player)
+  readonly playerName = signal<string>('');
+  readonly playerId = signal<string>('');
+
+  // Derived state
+  readonly connectedPlayers = computed(() =>
+    this.players().filter(p => p.state === 'Connected')
+  );
+
+  readonly canStartGame = computed(() =>
+    this.phase() === 'Lobby' &&
+    this.connectedPlayers().length >= 2
+  );
+
+  readonly submitterCount = computed(() =>
+    this.players().filter(p => p.hasSubmitted).length
+  );
+
+  readonly voterCount = computed(() =>
+    this.players().filter(p => p.hasVoted).length
+  );
+
+  readonly isRoundComplete = computed(() => {
+    const subPhase = this.roundSubPhase();
+    if (subPhase === 'Submitting') return this.submitterCount() >= this.connectedPlayers().length;
+    if (subPhase === 'Voting') return this.voterCount() >= this.connectedPlayers().length;
+    return false;
+  });
+
+  readonly currentPlayer = computed(() => {
+    const id = this.playerId();
+    return this.players().find(p => p.id === id) ?? null;
+  });
+
+  // Called by HubService event handlers
+  setRoomCode(code: string): void {
+    this.roomCode.set(code);
+  }
+
+  setPlayerInfo(id: string, name: string): void {
+    this.playerId.set(id);
+    this.playerName.set(name);
+  }
+
+  setConnected(connected: boolean): void {
+    this.isConnected.set(connected);
+  }
+
+  setHost(host: boolean): void {
+    this.isHost.set(host);
+  }
+
+  onError(data: ServerError): void {
+    this.error.set(data);
+  }
+
+  clearError(): void {
+    this.error.set(null);
+  }
+
+  onPlayerJoined(data: { playerId: string; name: string }): void {
+    this.players.update(players => {
+      const existing = players.findIndex(p => p.id === data.playerId);
+      if (existing >= 0) {
+        const updated = [...players];
+        updated[existing] = {
+          ...updated[existing],
+          name: data.name,
+          state: 'Connected' as ConnectionState
+        };
+        return updated;
+      }
+      return [...players, {
+        id: data.playerId,
+        name: data.name,
+        isHost: false,
+        score: 0,
+        state: 'Connected' as ConnectionState,
+        hasSubmitted: false,
+        hasVoted: false
+      }];
+    });
+  }
+
+  onPlayerLeft(data: { playerId: string }): void {
+    this.players.update(players =>
+      players.filter(p => p.id !== data.playerId)
+    );
+  }
+
+  onPlayerConnectionChanged(data: { playerId: string; state: ConnectionState }): void {
+    this.players.update(players =>
+      players.map(p =>
+        p.id === data.playerId ? { ...p, state: data.state } : p
+      )
+    );
+  }
+
+  onPhaseChanged(data: { phase: RoomPhase }): void {
+    this.phase.set(data.phase);
+    if (data.phase === 'Lobby') {
+      this.resetRoundState();
+    }
+  }
+
+  onRoundStarted(data: RoundData): void {
+    this.currentRound.set(data.roundNumber);
+    this.currentPrompt.set(data.prompt);
+    this.currentCategory.set(data.promptCategory);
+    this.roundSubPhase.set('Submitting');
+    this.answers.set([]);
+    this.players.update(players =>
+      players.map(p => ({ ...p, hasSubmitted: false, hasVoted: false }))
+    );
+  }
+
+  onVotingStarted(data: { answers: { answerId: string; text: string }[]; roundNumber: number }): void {
+    this.roundSubPhase.set('Voting');
+    this.answers.set(data.answers.map(a => ({
+      answerId: a.answerId,
+      text: a.text,
+      playerId: ''
+    })));
+  }
+
+  onRoundResults(data: {
+    answers: AnswerEntry[];
+    scores: Record<string, number>;
+    roundNumber: number;
+  }): void {
+    this.roundSubPhase.set('Scoring');
+    this.answers.set(data.answers);
+    this.scores.set(data.scores);
+  }
+
+  onGameOver(data: { finalScores: FinalScore[]; totalRounds: number }): void {
+    this.phase.set('GameOver');
+    this.totalRounds.set(data.totalRounds);
+    this.players.update(players =>
+      players.map(p => {
+        const fs = data.finalScores.find(s => s.playerId === p.id);
+        return fs ? { ...p, score: fs.score } : p;
+      })
+    );
+  }
+
+  onTimerTick(data: { secondsRemaining: number; totalSeconds: number }): void {
+    this.timerSecondsRemaining.set(data.secondsRemaining);
+    this.timerTotalSeconds.set(data.totalSeconds);
+  }
+
+  resetRoundState(): void {
+    this.currentPrompt.set(null);
+    this.currentCategory.set(null);
+    this.answers.set([]);
+    this.scores.set({});
+    this.roundSubPhase.set('Submitting');
+    this.timerSecondsRemaining.set(0);
+    this.timerTotalSeconds.set(0);
+  }
+
+  submitAnswer(text: string): void {
+    // Called by components — HubService handles the actual SignalR call
+  }
+
+  submitVote(answerId: string): void {
+    // Called by components — HubService handles the actual SignalR call
+  }
+
+  leaveRoom(): void {
+    this.roomCode.set(null);
+    this.playerId.set('');
+    this.playerName.set('');
+    this.phase.set('Lobby');
+    this.isHost.set(false);
+    this.players.set([]);
+    this.resetRoundState();
+  }
+
+  startGame(): void {
+    // Called by components — HubService handles the actual SignalR call
+  }
+}

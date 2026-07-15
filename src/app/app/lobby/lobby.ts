@@ -1,0 +1,159 @@
+import { Component, inject, OnInit, OnDestroy } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { Button } from 'primeng/button';
+import { ToastModule } from 'primeng/toast';
+import { MessageService } from 'primeng/api';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { HubService } from '../../services/hub';
+import { GameStateService } from '../../services/game-state';
+import { PlayerListComponent } from '../../shared/player-list/player-list';
+
+@Component({
+  selector: 'jc-lobby',
+  standalone: true,
+  imports: [Button, ToastModule, PlayerListComponent],
+  providers: [MessageService],
+  template: `
+    <div class="lobby-container">
+      <div class="lobby-card">
+        <div class="room-code-display">
+          <span class="label">Room Code</span>
+          <span class="code">{{ gameState.roomCode() }}</span>
+        </div>
+
+        <div class="player-section">
+          <h2 class="section-title">
+            @if (gameState.isHost()) {
+              Players
+            } @else {
+              Waiting for host...
+            }
+          </h2>
+          <jc-player-list
+            [players]="gameState.players()"
+            [showScores]="false"
+          />
+        </div>
+
+        @if (gameState.isHost()) {
+          <p-button
+            label="Start Game"
+            (onClick)="startGame()"
+            [disabled]="!gameState.canStartGame()"
+            class="start-btn"
+          />
+        }
+
+        <p-button
+          label="Leave Room"
+          (onClick)="leaveRoom()"
+          variant="outlined"
+          class="leave-btn"
+        />
+      </div>
+    </div>
+  `,
+  styles: [`
+    .lobby-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      background: var(--surface-900);
+      padding: 1rem;
+    }
+    .lobby-card {
+      text-align: center;
+      max-width: 500px;
+      width: 100%;
+    }
+    .room-code-display {
+      margin-bottom: 1.5rem;
+    }
+    .room-code-display .label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--text-500);
+      margin-bottom: 0.25rem;
+    }
+    .room-code-display .code {
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: 0.3em;
+      color: var(--primary-color);
+    }
+    .section-title {
+      color: var(--text-0);
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+    }
+    .start-btn {
+      width: 100%;
+      margin-top: 1.5rem;
+      padding: 0.75rem;
+      font-size: 1.1rem;
+    }
+    .leave-btn {
+      width: 100%;
+      margin-top: 0.75rem;
+    }
+  `]
+})
+export class LobbyComponent implements OnInit, OnDestroy {
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly hubService = inject(HubService);
+  protected readonly gameState = inject(GameStateService);
+  private readonly messageService = inject(MessageService);
+
+  ngOnInit(): void {
+    const code = this.route.snapshot.params['code'];
+    this.gameState.setRoomCode(code);
+
+    // Check for host recovery on refresh
+    const stored = sessionStorage.getItem(`host_${code}`);
+    if (stored && this.gameState.playerId() === '') {
+      const { playerId } = JSON.parse(stored);
+      this.gameState.setPlayerInfo(playerId, '');
+      this.gameState.setHost(true);
+      this.hubService.startConnection().then(() =>
+        this.hubService.registerAsHost(code, playerId)
+      );
+    } else if (this.gameState.playerId() === '') {
+      // Player joining - get name
+      const playerName = prompt('Enter your name:');
+      if (!playerName) {
+        this.router.navigate(['/']);
+        return;
+      }
+      this.gameState.setPlayerInfo('', playerName);
+      this.hubService.startConnection().then(() =>
+        this.hubService.joinRoom(code, playerName)
+      );
+    }
+  }
+
+  async startGame(): Promise<void> {
+    const code = this.gameState.roomCode();
+    if (!code) return;
+    try {
+      await this.hubService.startGame(code);
+    } catch (e) {
+      console.error('Failed to start game:', e);
+    }
+  }
+
+  async leaveRoom(): Promise<void> {
+    const code = this.gameState.roomCode();
+    if (code) {
+      sessionStorage.removeItem(`host_${code}`);
+      await this.hubService.leaveRoom(code);
+    }
+    this.router.navigate(['/']);
+  }
+
+  ngOnDestroy(): void {
+    // Nothing to clean up - HubService handles it
+  }
+}
