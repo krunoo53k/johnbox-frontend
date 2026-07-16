@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+MSG_FILE="$1"
+if [ -z "$MSG_FILE" ]; then
+    echo "ERROR: No commit message file provided."
+    exit 1
+fi
+
+MSG=$(head -1 "$MSG_FILE" | sed 's/[[:space:]]*$//')
+
+# Conventional Commits v1.0 — scope is required
+PATTERN='^(feat|fix|refactor|test|docs|chore|perf|style|build|ci)(\([a-zA-Z0-9_-]+\))(: )(.+)$'
+if [[ ! "$MSG" =~ $PATTERN ]]; then
+    echo "ERROR: Commit message does not follow Conventional Commits format."
+    echo "  Expected: <type>(<scope>): <description>"
+    echo "  Got:      $MSG"
+    echo ""
+    echo "Valid types: feat, fix, refactor, test, docs, chore, perf, style, build, ci"
+    exit 1
+fi

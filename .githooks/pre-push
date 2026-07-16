@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Branch naming validation
+BRANCH=$(git symbolic-ref HEAD 2>/dev/null | sed 's|refs/heads/||')
+if [ -z "$BRANCH" ]; then
+    # Detached HEAD — skip branch check
+    exit 0
+fi
+
+# Block pushes to main
+if [ "$BRANCH" = "main" ]; then
+    echo "ERROR: Cannot push directly to 'main'."
+    echo "Create a feature branch first: git checkout -b feat/<name>"
+    exit 1
+fi
+
+# Warn on non-conventional branch names (don't block)
+BRANCH_PATTERN='^(feat|fix|refactor|test|docs|chore|perf|style|bug|hotfix)(\/.+)$'
+if [[ ! "$BRANCH" =~ $BRANCH_PATTERN ]]; then
+    echo "WARNING: Branch name '$BRANCH' doesn't follow conventional naming."
+    echo "  Recommended: <type>/<description> (e.g. feat/login-page, fix/lobby-crash)"
+    echo "  Valid types: feat, fix, refactor, test, docs, chore, perf, style, bug, hotfix"
+fi
+
+exit 0
