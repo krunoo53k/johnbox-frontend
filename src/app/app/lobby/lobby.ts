@@ -1,6 +1,7 @@
 import { Component, inject, OnInit, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { HubConnectionState } from '@microsoft/signalr';
 import { HubService } from '../../services/hub';
 import { GameStateService } from '../../services/game-state';
 import { PlayerListComponent } from '../../shared/player-list/player-list';
@@ -115,9 +116,13 @@ export class LobbyComponent implements OnInit, OnDestroy {
       const { playerId } = JSON.parse(stored);
       this.gameState.setPlayerInfo(playerId, '');
       this.gameState.setHost(true);
-      this.hubService.startConnection().then(() =>
-        this.hubService.registerAsHost(code, playerId)
-      );
+      if (this.hubService.connection.state === HubConnectionState.Connected) {
+        this.hubService.registerAsHost(code, playerId);
+      } else {
+        this.hubService.startConnection().then(() =>
+          this.hubService.registerAsHost(code, playerId)
+        );
+      }
     } else if (this.gameState.playerId() === '') {
       // Player joining - get name
       const playerName = prompt('Enter your name:');
@@ -126,9 +131,13 @@ export class LobbyComponent implements OnInit, OnDestroy {
         return;
       }
       this.gameState.setPlayerInfo('', playerName);
-      this.hubService.startConnection().then(() =>
-        this.hubService.joinRoom(code, playerName)
-      );
+      if (this.hubService.connection.state === HubConnectionState.Connected) {
+        this.hubService.joinRoom(code, playerName);
+      } else {
+        this.hubService.startConnection().then(() =>
+          this.hubService.joinRoom(code, playerName)
+        );
+      }
     }
   }
 

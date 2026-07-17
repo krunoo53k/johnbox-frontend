@@ -7,7 +7,7 @@ import { CreateRoomResponse, RoomExistsResponse } from '../models/rest-types';
 @Injectable({ providedIn: 'root' })
 export class RoomService {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = 'http://localhost:5000/api/rooms';
+  private readonly baseUrl = 'http://localhost:5295/api/rooms';
 
   async createRoom(): Promise<string> {
     const response = await firstValueFrom(

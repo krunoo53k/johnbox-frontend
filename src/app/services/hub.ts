@@ -13,7 +13,7 @@ import {
 
 @Injectable({ providedIn: 'root' })
 export class HubService implements OnDestroy {
-  private readonly hubUrl = 'http://localhost:5000';
+  private readonly hubUrl = 'http://localhost:5295';
   private _connection: HubConnection | null = null;
   private readonly gameState = inject(GameStateService);
 
@@ -148,6 +148,7 @@ export class HubService implements OnDestroy {
   }
 
   async startConnection(): Promise<void> {
+    if (this._connection?.state === 2) return; // Already connected
     try {
       await this.connection.start();
       this.gameState.setConnected(true);
@@ -169,7 +170,7 @@ export class HubService implements OnDestroy {
   }
 
   async registerAsHost(code: string, playerId?: string): Promise<void> {
-    await this.connection.invoke('registerAsHost', code, playerId);
+    await this.connection.invoke('registerAsHost', code);
     this.gameState.setHost(true);
   }
 
