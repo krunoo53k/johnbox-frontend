@@ -1,5 +1,5 @@
 import { Injectable, inject, OnDestroy } from '@angular/core';
-import { HubConnection, HubConnectionBuilder } from '@microsoft/signalr';
+import { HubConnection, HubConnectionBuilder, HubConnectionState } from '@microsoft/signalr';
 import { HttpTransportType } from '@microsoft/signalr';
 import { GameStateService } from './game-state';
 import {
@@ -148,7 +148,7 @@ export class HubService implements OnDestroy {
   }
 
   async startConnection(): Promise<void> {
-    if (this._connection?.state === 2) return; // Already connected
+    if (this._connection?.state === HubConnectionState.Connected) return; // Already connected
     try {
       await this.connection.start();
       this.gameState.setConnected(true);
@@ -175,7 +175,7 @@ export class HubService implements OnDestroy {
   }
 
   async joinRoom(code: string, playerName: string, existingPlayerId?: string): Promise<void> {
-    await this.connection.invoke('joinRoom', code, playerName, existingPlayerId);
+    await this.connection.invoke('joinRoom', code, playerName, existingPlayerId ?? null);
     this.gameState.setHost(false);
   }
 
