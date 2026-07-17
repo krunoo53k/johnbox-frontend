@@ -1,6 +1,7 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { FormsModule } from '@angular/forms';
 import { RoomService } from '../../services/room';
 import { HubService } from '../../services/hub';
 import { GameStateService } from '../../services/game-state';
@@ -9,7 +10,7 @@ import { RoomCodeInputComponent } from '../../shared/room-code-input/room-code-i
 @Component({
   selector: 'jc-home',
   standalone: true,
-  imports: [RoomCodeInputComponent],
+  imports: [RoomCodeInputComponent, FormsModule],
   template: `
     <div class="home-container">
       <div class="home-card">
@@ -27,12 +28,19 @@ import { RoomCodeInputComponent } from '../../shared/room-code-input/room-code-i
           </button>
 
           <div class="join-section">
+            <input
+              matInput
+              class="player-name-input"
+              placeholder="Your name"
+              [(ngModel)]="playerName"
+              [disabled]="joining"
+            />
             <jc-room-code-input [(code)]="roomCode" [disabled]="joining" />
             <button
               mat-flat-button
               class="action-btn join"
               (click)="joinRoom()"
-              [disabled]="joining || roomCode.length !== 4"
+              [disabled]="joining || roomCode.length !== 4 || !playerName.trim()"
             >
               Join
             </button>
@@ -105,6 +113,7 @@ export class HomeComponent implements OnInit {
   private readonly snackBar = inject(MatSnackBar);
 
   roomCode = '';
+  playerName = '';
   creating = false;
   joining = false;
   error = this.gameState.error;
@@ -135,7 +144,7 @@ export class HomeComponent implements OnInit {
   }
 
   async joinRoom(): Promise<void> {
-    if (this.roomCode.length !== 4) return;
+    if (this.roomCode.length !== 4 || !this.playerName.trim()) return;
     this.joining = true;
     this.gameState.clearError();
     try {
@@ -154,12 +163,10 @@ export class HomeComponent implements OnInit {
         });
         return;
       }
-      const playerName = prompt('Enter your name:');
-      if (!playerName) return;
       this.gameState.setRoomCode(this.roomCode);
-      this.gameState.setPlayerInfo('', playerName);
+      this.gameState.setPlayerInfo('', this.playerName.trim());
       await this.hubService.startConnection();
-      await this.hubService.joinRoom(this.roomCode, playerName);
+      await this.hubService.joinRoom(this.roomCode, this.playerName.trim());
       this.router.navigate(['/lobby', this.roomCode]);
     } catch (e) {
       console.error('Failed to join room:', e);
