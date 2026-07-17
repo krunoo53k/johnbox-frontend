@@ -1,6 +1,5 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Button } from 'primeng/button';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HubService } from '../../services/hub';
 import { GameStateService } from '../../services/game-state';
@@ -12,7 +11,7 @@ import { Player, AnswerEntry } from '../../models/hub-types';
 @Component({
   selector: 'jc-game',
   standalone: true,
-  imports: [Button, PlayerListComponent, AnswerInputComponent, VoteCardComponent],
+  imports: [PlayerListComponent, AnswerInputComponent, VoteCardComponent],
   template: `
     <div class="game-container">
       <div class="game-card">
@@ -72,12 +71,14 @@ import { Player, AnswerEntry } from '../../models/hub-types';
               />
             }
           </div>
-          <p-button
-            label="Submit Vote"
-            (onClick)="submitVote()"
-            [disabled]="!selectedVote"
+          <button
+            mat-flat-button
             class="vote-submit-btn"
-          />
+            (click)="submitVote()"
+            [disabled]="!selectedVote"
+          >
+            Submit Vote
+          </button>
         }
 
         <!-- Scoring / Results phase -->
@@ -120,7 +121,7 @@ import { Player, AnswerEntry } from '../../models/hub-types';
       justify-content: center;
       align-items: flex-start;
       min-height: 100vh;
-      background: var(--surface-900);
+      background: #121212;
       padding: 1rem;
     }
     .game-card {
@@ -130,14 +131,14 @@ import { Player, AnswerEntry } from '../../models/hub-types';
     .timer-bar {
       position: relative;
       height: 8px;
-      background: var(--surface-700);
+      background: rgba(255, 255, 255, 0.1);
       border-radius: 4px;
       overflow: hidden;
       margin-bottom: 1rem;
     }
     .timer-fill {
       height: 100%;
-      background: var(--primary-color);
+      background: #bb86fc;
       transition: width 1s linear;
     }
     .timer-text {
@@ -146,7 +147,7 @@ import { Player, AnswerEntry } from '../../models/hub-types';
       left: 50%;
       transform: translateX(-50%);
       font-size: 0.75rem;
-      color: var(--text-500);
+      color: rgba(255, 255, 255, 0.6);
       margin-top: 0.25rem;
     }
     .phase-header {
@@ -156,22 +157,22 @@ import { Player, AnswerEntry } from '../../models/hub-types';
     .prompt {
       font-size: 1.5rem;
       font-weight: 700;
-      color: var(--text-0);
+      color: #fff;
       margin-bottom: 0.25rem;
     }
     .category {
       font-size: 0.85rem;
-      color: var(--text-500);
+      color: rgba(255, 255, 255, 0.6);
       text-transform: uppercase;
     }
     .phase-title {
       font-size: 1.25rem;
       font-weight: 600;
-      color: var(--text-0);
+      color: #fff;
     }
     .submitter-count {
       text-align: center;
-      color: var(--text-500);
+      color: rgba(255, 255, 255, 0.6);
       font-size: 0.85rem;
       margin-bottom: 1rem;
     }
@@ -199,20 +200,20 @@ import { Player, AnswerEntry } from '../../models/hub-types';
       flex-direction: column;
       gap: 0.25rem;
       padding: 0.75rem 1rem;
-      background: var(--surface-800);
+      background: #1e1e1e;
       border-radius: 8px;
-      border: 1px solid var(--surface-700);
+      border: 1px solid #333;
     }
     .result-row.correct {
       border-color: #4ade80;
     }
     .result-text {
-      color: var(--text-0);
+      color: #fff;
       font-weight: 500;
     }
     .result-author {
       font-size: 0.8rem;
-      color: var(--text-500);
+      color: rgba(255, 255, 255, 0.6);
     }
     .result-badge {
       font-size: 0.7rem;
@@ -221,8 +222,8 @@ import { Player, AnswerEntry } from '../../models/hub-types';
       border-radius: 4px;
     }
     .result-badge.real {
-      background: var(--primary-color);
-      color: var(--surface-900);
+      background: #bb86fc;
+      color: #000;
       align-self: flex-start;
     }
     .host-player-list {
@@ -230,7 +231,7 @@ import { Player, AnswerEntry } from '../../models/hub-types';
     }
     .round-info {
       text-align: center;
-      color: var(--text-500);
+      color: rgba(255, 255, 255, 0.6);
       font-size: 0.85rem;
       margin-top: 1rem;
     }

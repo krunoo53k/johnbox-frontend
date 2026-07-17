@@ -1,8 +1,5 @@
 import { Component, inject, OnInit, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Button } from 'primeng/button';
-import { ToastModule } from 'primeng/toast';
-import { MessageService } from 'primeng/api';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HubService } from '../../services/hub';
 import { GameStateService } from '../../services/game-state';
@@ -11,8 +8,7 @@ import { PlayerListComponent } from '../../shared/player-list/player-list';
 @Component({
   selector: 'jc-lobby',
   standalone: true,
-  imports: [Button, ToastModule, PlayerListComponent],
-  providers: [MessageService],
+  imports: [PlayerListComponent],
   template: `
     <div class="lobby-container">
       <div class="lobby-card">
@@ -36,20 +32,23 @@ import { PlayerListComponent } from '../../shared/player-list/player-list';
         </div>
 
         @if (gameState.isHost()) {
-          <p-button
-            label="Start Game"
-            (onClick)="startGame()"
-            [disabled]="!gameState.canStartGame()"
+          <button
+            mat-flat-button
             class="start-btn"
-          />
+            (click)="startGame()"
+            [disabled]="!gameState.canStartGame()"
+          >
+            Start Game
+          </button>
         }
 
-        <p-button
-          label="Leave Room"
-          (onClick)="leaveRoom()"
-          variant="outlined"
+        <button
+          mat-stroked-button
           class="leave-btn"
-        />
+          (click)="leaveRoom()"
+        >
+          Leave Room
+        </button>
       </div>
     </div>
   `,
@@ -59,7 +58,7 @@ import { PlayerListComponent } from '../../shared/player-list/player-list';
       justify-content: center;
       align-items: center;
       min-height: 100vh;
-      background: var(--surface-900);
+      background: #121212;
       padding: 1rem;
     }
     .lobby-card {
@@ -73,17 +72,17 @@ import { PlayerListComponent } from '../../shared/player-list/player-list';
     .room-code-display .label {
       display: block;
       font-size: 0.85rem;
-      color: var(--text-500);
+      color: rgba(255, 255, 255, 0.6);
       margin-bottom: 0.25rem;
     }
     .room-code-display .code {
       font-size: 2rem;
       font-weight: 800;
       letter-spacing: 0.3em;
-      color: var(--primary-color);
+      color: #bb86fc;
     }
     .section-title {
-      color: var(--text-0);
+      color: #fff;
       font-size: 1.25rem;
       font-weight: 600;
       margin-bottom: 1rem;
@@ -105,7 +104,6 @@ export class LobbyComponent implements OnInit, OnDestroy {
   private readonly router = inject(Router);
   private readonly hubService = inject(HubService);
   protected readonly gameState = inject(GameStateService);
-  private readonly messageService = inject(MessageService);
 
   ngOnInit(): void {
     const code = this.route.snapshot.params['code'];

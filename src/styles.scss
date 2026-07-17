@@ -1,4 +1,8 @@
-/* PrimeIcons handled by PrimeNG theme system */
+/* Angular Material prebuilt dark theme */
+@use '@angular/material' as mat;
+
+/* Use the indigo-pink prebuilt theme (Material 3) */
+@use '@angular/material/prebuilt-themes/indigo-pink.css';
 
 * {
   margin: 0;
@@ -12,6 +16,6 @@ html, body {
 }
 
 body {
-  background-color: var(--surface-900);
-  color: var(--text-900);
+  background-color: #121212;
+  color: #fff;
 }

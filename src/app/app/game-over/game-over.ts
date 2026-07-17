@@ -1,6 +1,5 @@
 import { Component, inject, OnInit, computed } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Button } from 'primeng/button';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HubService } from '../../services/hub';
 import { GameStateService } from '../../services/game-state';
@@ -9,7 +8,7 @@ import { ScoreDisplayComponent } from '../../shared/score-display/score-display'
 @Component({
   selector: 'jc-game-over',
   standalone: true,
-  imports: [Button, ScoreDisplayComponent],
+  imports: [ScoreDisplayComponent],
   template: `
     <div class="game-over-container">
       <div class="game-over-card">
@@ -24,19 +23,22 @@ import { ScoreDisplayComponent } from '../../shared/score-display/score-display'
         </div>
 
         @if (gameState.isHost()) {
-          <p-button
-            label="Play Again"
-            (onClick)="playAgain()"
+          <button
+            mat-flat-button
             class="play-again-btn"
-          />
+            (click)="playAgain()"
+          >
+            Play Again
+          </button>
         }
 
-        <p-button
-          label="Leave Room"
-          (onClick)="leaveRoom()"
-          variant="outlined"
+        <button
+          mat-stroked-button
           class="leave-btn"
-        />
+          (click)="leaveRoom()"
+        >
+          Leave Room
+        </button>
       </div>
     </div>
   `,
@@ -46,7 +48,7 @@ import { ScoreDisplayComponent } from '../../shared/score-display/score-display'
       justify-content: center;
       align-items: flex-start;
       min-height: 100vh;
-      background: var(--surface-900);
+      background: #121212;
       padding: 1rem;
     }
     .game-over-card {
@@ -57,11 +59,11 @@ import { ScoreDisplayComponent } from '../../shared/score-display/score-display'
     .title {
       font-size: 2rem;
       font-weight: 800;
-      color: var(--text-0);
+      color: #fff;
       margin-bottom: 1.5rem;
     }
     .section-title {
-      color: var(--text-0);
+      color: #fff;
       font-size: 1.25rem;
       font-weight: 600;
       margin-bottom: 1rem;

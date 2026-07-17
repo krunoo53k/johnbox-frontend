@@ -1,37 +1,38 @@
 import { ApplicationConfig, provideZonelessChangeDetection } from '@angular/core';
 import { provideRouter, withHashLocation } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
-import { providePrimeNG } from 'primeng/config';
-import { definePreset } from '@primeuix/themes';
-import Lara from '@primeuix/themes/lara';
+import { provideNativeDateAdapter } from '@angular/material/core';
+import { MAT_DATE_FORMATS } from '@angular/material/core';
+import { MAT_DIALOG_DEFAULT_OPTIONS } from '@angular/material/dialog';
 
 import { routes } from './app.routes';
 
-const LaraDark = definePreset(Lara, {
-  primitive: {
-    borderRadius: {
-      none: '0',
-      xs: '2px',
-      sm: '4px',
-      md: '6px',
-      lg: '8px',
-      xl: '12px'
-    }
-  }
-});
+// Use native Date adapter for zoneless compatibility
+const dateFormats = {
+  parse: {
+    dateInput: 'YYYY-MM-DD',
+  },
+  display: {
+    dateInput: 'YYYY-MM-DD',
+    monthYearLabel: 'YYYY',
+    dateA11yLabel: 'LL',
+    monthYearA11yLabel: 'YYYY',
+  },
+};
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideZonelessChangeDetection(),
     provideRouter(routes, withHashLocation()),
     provideHttpClient(),
-    providePrimeNG({
-      theme: {
-        preset: LaraDark,
-        options: {
-          darkModeSelector: false
-        }
-      }
-    })
+    provideNativeDateAdapter(),
+    { provide: MAT_DATE_FORMATS, useValue: dateFormats },
+    {
+      provide: MAT_DIALOG_DEFAULT_OPTIONS,
+      useValue: {
+        autoFocus: false,
+        restoreFocus: false,
+      },
+    },
   ]
 };

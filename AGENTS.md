@@ -23,7 +23,7 @@ SignalR (real-time game) and REST (room setup). The backend repo is at
 ## 2. Stack (pinned)
 
 - **Angular 22** (latest stable), TypeScript 5.9+, `strict` mode on
-- **PrimeNG 21+** for all UI components (Lara Dark theme)
+- **Angular Material 22** for all UI components (M3 theming with prebuilt dark themes)
 - **@microsoft/signalr** 8.x for the SignalR client connection
 - **RxJS** 7.x for reactive streams (where it simplifies things; signals preferred for component state)
 - **No backend** — this is a pure SPA. The backend lives in the sibling `johnbox-backend/` repo.
@@ -247,18 +247,19 @@ Angular 21+ standalone components MUST use `.component.ts` suffix (e.g.,
 Always use `ng generate component <feature>/<component-name> --standalone --skip-tests`.
 Never create component files manually.
 
-## 10. PrimeNG configuration
+## 10. Angular Material configuration
 
-- Use Lara Dark theme globally (configurable in app.config.ts)
+- Use the prebuilt dark theme in `src/styles.scss` (`@use '@angular/material/prebuilt-themes/indigo-pink.css'`)
 - Custom SCSS overrides go in `src/styles.scss` only
-- Use utility classes (`surface-ground`, `text-900`) over raw styling
-- Consistent component usage (p-button, p-message, p-card) over raw HTML
-- PrimeNG 21+ theme is configured programmatically via `providePrimeNG()` —
-  use `preset: 'aura'` (string) or `preset: { name: 'aura', options: {} }`
-  (object). Do NOT import `import Aura from 'primeng/themes/aura'`.
-- Do NOT use `[body]` binding on p-card — use `<ng-template pTemplate="content">`
-- Do NOT use `(onClick)` directly on `<p-card>` — use a `<button>` inside the
-  card content or a wrapper `<div>` with `(click)`
+- Use Material component classes (`mat-mdc-*`, `mdc-*`) over raw styling
+- Consistent component usage (`mat-flat-button`, `mat-stroked-button`, `mat-snack-bar`) over raw HTML
+- Buttons: `<button mat-flat-button>` for primary actions, `<button mat-stroked-button>` for secondary/tertiary actions
+- Snackbars: inject `MatSnackBar` via DI, call `.open(message, action, { duration, panelClass })`
+- Dialogs: configure defaults via `MAT_DIALOG_DEFAULT_OPTIONS` in `app.config.ts`
+- Date adapter: use `provideNativeDateAdapter()` for zoneless compatibility
+- No `provideAnimationsAsync()` needed — Material v22 uses CSS-based animations by default
+- Do NOT use `@angular/animations` — it is deprecated in v22
+- Do NOT import `MatButtonModule` etc. — always import standalone components (e.g. `MatButton from '@angular/material/button'`)
 
 ## 11. Zero-Error Policy
 

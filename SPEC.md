@@ -559,15 +559,14 @@ Props:
 
 ## 10. Styling conventions
 
-- **Theme:** Lara Dark (configured in `app.config.ts` via `providePrimeNG`).
-- **Utility classes:** use PrimeNG's built-in utility classes (`surface-ground`,
-  `text-900`, `text-500`, `border-300`, `gap-3`, `p-4`, etc.) over raw CSS.
+- **Theme:** Prebuilt Material dark theme (indigo-pink, configured in `src/styles.scss`).
+- **Utility classes:** use Material's built-in styling classes (`mdc-*`, `mat-mdc-*`) over raw CSS.
 - **Custom styles:** only in `src/styles.scss`. No inline styles in components.
 - **Responsive:** mobile-first. The app must work on phone screens (360px
   width) and desktop/TV (1280px+).
 - **Font:** system font stack (no custom fonts in v1).
-- **Dark theme:** all surfaces use `surface-900`/`surface-800` backgrounds,
-  text uses `text-900`/`text-0` for contrast.
+- **Dark theme:** all surfaces use Material's M3 dark color tokens,
+  text uses Material's on-surface color for contrast.
 
 ### 10.1 Change detection (Zoneless + OnPush)
 
@@ -615,7 +614,7 @@ trigger updates.
 
 ## 11. Error handling
 
-- **Server errors** (via `error` event): show a PrimeNG toast/message component.
+- **Server errors** (via `error` event): show a Material snackbar.
   Do not crash or navigate away.
 - **Connection lost:** `GameStateService` sets `isConnected = false`. Components
   show a "Reconnecting..." banner. On reconnect, `isConnected = true` and the
@@ -665,7 +664,7 @@ trigger updates.
 - Admin tooling for prompt management.
 - Leaderboards or persistent stats.
 - Voice chat or audio feedback.
-- Custom branding or theming — Lara Dark is the only theme.
+- Custom branding or theming — Material dark theme is the only theme.
 
 ## 15. Definition of done for "frontend v1"
 
