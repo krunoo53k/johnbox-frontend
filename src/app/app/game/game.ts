@@ -102,7 +102,7 @@ import { Player, AnswerEntry } from '../../models/hub-types';
         <!-- Host view: player list with scores -->
         @if (gameState.isHost()) {
           <jc-player-list
-            [players]="gameState.players()"
+            [players]="gameState.players"
             [showScores]="gameState.phase() === 'GameOver'"
             class="host-player-list"
           />

@@ -27,7 +27,7 @@ import { PlayerListComponent } from '../../shared/player-list/player-list';
             }
           </h2>
           <jc-player-list
-            [players]="gameState.players()"
+            [players]="gameState.players"
             [showScores]="false"
           />
         </div>

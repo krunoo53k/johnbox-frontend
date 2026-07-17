@@ -80,8 +80,10 @@ export class PlayerListComponent {
   players = input.required<Signal<Player[]>>();
   showScores = input(false);
 
+  private playersArray = computed(() => this.players()());
+
   sortedPlayers = computed(() =>
-    [...this.players()].sort((a, b) => {
+    [...this.playersArray()].sort((a, b) => {
       if (a.isHost && !b.isHost) return -1;
       if (!a.isHost && b.isHost) return 1;
       return b.score - a.score;
