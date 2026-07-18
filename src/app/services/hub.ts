@@ -63,10 +63,8 @@ export class HubService implements OnDestroy {
     });
 
     conn.on('playerJoined', (data: { playerId: string; name: string }) => {
-      console.log('[HubService] playerJoined received:', data);
       try {
         this.gameState.onPlayerJoined(data);
-        console.log('[HubService] playerJoined applied, players count:', this.gameState.players().length);
       } catch (e) {
         console.error('Error handling playerJoined:', e);
         this.gameState.onError({

@@ -1,4 +1,4 @@
-import { Component, input, computed, Signal } from '@angular/core';
+import { Component, input, computed } from '@angular/core';
 import { Player } from '../../models/hub-types';
 
 @Component({
@@ -77,13 +77,11 @@ import { Player } from '../../models/hub-types';
   `]
 })
 export class PlayerListComponent {
-  players = input.required<Signal<Player[]>>();
+  players = input.required<Player[]>();
   showScores = input(false);
 
-  private playersArray = computed(() => this.players()());
-
   sortedPlayers = computed(() =>
-    [...this.playersArray()].sort((a, b) => {
+    [...this.players()].sort((a, b) => {
       if (a.isHost && !b.isHost) return -1;
       if (!a.isHost && b.isHost) return 1;
       return b.score - a.score;
