@@ -1,1 +1,8 @@
-<p>vote-card works!</p>
+<div
+  class="vote-card"
+  [class.selected]="isSelected()"
+  (click)="vote.emit(answer().answerId)"
+>
+  <span class="vote-card-id">{{ answer().answerId }}</span>
+  <span class="vote-card-text">{{ answer().text }}</span>
+</div>

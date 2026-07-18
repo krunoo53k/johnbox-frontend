@@ -1,1 +1,14 @@
-<p>player-list works!</p>
+<div class="player-list">
+  @for (player of sortedPlayers(); track player.id) {
+    <div class="player-row" [class.host]="player.isHost">
+      <span class="player-name">{{ player.name }}</span>
+      <span class="connection-dot" [class.connected]="player.state === 'Connected'" [class.disconnected]="player.state === 'Disconnected'" [class.left]="player.state === 'Left'"></span>
+      @if (showScores()) {
+        <span class="player-score">{{ player.score }}</span>
+      }
+      @if (player.isHost) {
+        <span class="host-badge">HOST</span>
+      }
+    </div>
+  }
+</div>

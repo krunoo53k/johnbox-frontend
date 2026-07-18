@@ -1,1 +1,20 @@
-<p>answer-input works!</p>
+<div class="answer-input">
+  <input
+    type="text"
+    [disabled]="disabled()"
+    [ngModel]="text()"
+    (ngModelChange)="textChange.emit($event)"
+    (keyup.enter)="submit.emit()"
+    placeholder="Type your answer..."
+    class="answer-field"
+  />
+  <button
+    mat-flat-button
+    type="button"
+    (click)="submit.emit()"
+    [disabled]="disabled() || !text()"
+    class="submit-btn"
+  >
+    Submit
+  </button>
+</div>

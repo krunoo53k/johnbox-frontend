@@ -1,1 +1,11 @@
-<p>score-display works!</p>
+<div class="score-display">
+  @for (entry of rankedScores(); track entry.playerId) {
+    <div class="score-row" [class.leader]="entry.rank === 1">
+      @if (showRank()) {
+        <span class="rank">#{{ entry.rank }}</span>
+      }
+      <span class="player-name">{{ entry.name }}</span>
+      <span class="player-score">{{ entry.score }}</span>
+    </div>
+  }
+</div>

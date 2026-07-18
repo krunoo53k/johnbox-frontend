@@ -100,9 +100,41 @@ Do NOT pattern-match these to older equivalents. Use as written:
     tsconfig.json
 ```
 
-## 5. SignalR client patterns (the part worth getting right)
+## 5. Component file structure
 
-### 5.1 Connection setup (Client-Side)
+Angular standalone components MUST use three separate files — never inline templates or styles:
+
+- `{name}.component.ts` — TypeScript logic only (no `template:` or `styles:` properties)
+- `{name}.component.html` — Template only
+- `{name}.component.scss` — Styles only (never `.css`)
+
+The `@Component` decorator uses `templateUrl` and `styleUrls`:
+
+```typescript
+@Component({
+  selector: 'jc-home',
+  standalone: true,
+  imports: [RoomCodeInputComponent],
+  templateUrl: './home.component.html',
+  styleUrls: ['./home.component.scss']
+})
+```
+
+**Never** use inline `template: \`...\`` or `styles: [\`...\`]` — not for small components, not ever.
+This rule exists because:
+- Consistency across all components (no mixed patterns)
+- `.scss` files enable SCSS variables, nesting, and mixins properly
+- Separate files are easier to search, version-control, and maintain
+- `ng generate component` creates these files correctly — use the CLI, don't hand-edit
+
+When generating new components, always use:
+```bash
+ng generate component <feature>/<component-name> --standalone --skip-tests
+```
+
+## 6. SignalR client patterns (the part worth getting right)
+
+### 6.1 Connection setup (Client-Side)
 
 The TypeScript SignalR client enables stateful reconnects via the `withUrl` options
 object — there is NO `.withStatefulReconnect()` builder method on the TS client.
@@ -126,7 +158,7 @@ this.connection = new HubConnectionBuilder()
   buffer (e.g. phone locked for a minute). Both layers matter — they solve different
   failure durations.
 
-### 5.2 Reconnection handling
+### 6.2 Reconnection handling
 
 On reconnect, the client must re-join the room using the persisted `Player.Id`.
 The hub service must:
@@ -137,7 +169,7 @@ The hub service must:
 The backend handles the rest — it re-associates the new SignalR connection with
 the same player identity and preserves their score/position.
 
-### 5.3 Clean up subscriptions
+### 6.3 Clean up subscriptions
 
 Subscribe to events in `ngOnInit`, clean up in `ngOnDestroy`. Use the Angular-native
 `takeUntilDestroyed()` operator from `@angular/core/rxjs-interop` — no manual
@@ -160,7 +192,7 @@ or a component lifecycle hook). If calling from outside an injection context, pa
 Never leave SignalR event handlers dangling — they cause memory leaks and stale state
 updates.
 
-### 5.4 Zoneless change detection constraint
+### 6.4 Zoneless change detection constraint
 
 The app uses `provideZonelessChangeDetection()` (configured in `app.config.ts`).
 This means **SignalR callbacks run outside of Zone.js tracking** — Angular will
@@ -192,7 +224,7 @@ In zoneless + OnPush mode:
   signal or `@Input()` property. Method calls in templates are not tracked by
   OnPush and will not trigger updates.
 
-## 6. Concurrency rules (frontend perspective)
+## 7. Concurrency rules (frontend perspective)
 
 The frontend is **never authoritative** — it reflects what the server tells it.
 This means:
@@ -207,7 +239,7 @@ This means:
   The frontend must handle these in order — don't show results then jump back to
   a lobby screen because the phase change arrived out of order.
 
-## 7. Commands
+## 8. Commands
 
 ```bash
 ng serve --port 4203 --host 0.0.0.0
@@ -220,7 +252,7 @@ spec file (unless `--skip-tests` was used, in which case update tests in the
 next logical commit). Every task that touches the hub contract (event names,
 payload shapes) must update SPEC.md §5 in the same change.
 
-## 8. Things not to do without being asked
+## 9. Things not to do without being asked
 
 - Don't add authentication/authorization — v1 trusts room codes as the only gate.
 - Don't add a second mini-game beyond "Fake Out" unless asked.
@@ -235,7 +267,7 @@ payload shapes) must update SPEC.md §5 in the same change.
 - Don't add SSR / Angular Universal — this is a local dev tool.
 - Don't use `ngx-markdown` — not needed for a game UI.
 
-## 9. Component naming convention
+## 10. Component naming convention
 
 Angular 21+ standalone components MUST use `.component.ts` suffix (e.g.,
 `home.component.ts`, NOT `home.ts`). Using the wrong name causes:
@@ -247,7 +279,7 @@ Angular 21+ standalone components MUST use `.component.ts` suffix (e.g.,
 Always use `ng generate component <feature>/<component-name> --standalone --skip-tests`.
 Never create component files manually.
 
-## 10. Angular Material configuration
+## 11. Angular Material configuration
 
 - Use the prebuilt dark theme in `src/styles.scss` (`@use '@angular/material/prebuilt-themes/indigo-pink.css'`)
 - Custom SCSS overrides go in `src/styles.scss` only
@@ -261,14 +293,14 @@ Never create component files manually.
 - Do NOT use `@angular/animations` — it is deprecated in v22
 - Do NOT import `MatButtonModule` etc. — always import standalone components (e.g. `MatButton from '@angular/material/button'`)
 
-## 11. Zero-Error Policy
+## 12. Zero-Error Policy
 
 - Run `ng build` after every logical change.
 - Build must produce **zero errors** before committing.
 - Warnings acceptable only for deprecations.
 - Never commit a broken build.
 
-## 12. Git workflow
+## 13. Git workflow
 
 - Atomic commits: one concern per commit.
 - Branch naming: `feat/<feature-name>`, `fix/<bug-name>`, `chore/<task-name>`.
