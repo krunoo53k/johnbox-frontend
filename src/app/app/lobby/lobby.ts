@@ -37,18 +37,17 @@ export class LobbyComponent implements OnInit, OnDestroy {
         );
       }
     } else if (this.gameState.playerId() === '') {
-      // Player joining - get name
-      const playerName = prompt('Enter your name:');
+      // Player joining - name was set on home page before navigation
+      const playerName = this.gameState.playerName();
       if (!playerName) {
         this.router.navigate(['/']);
         return;
       }
-      this.gameState.setPlayerInfo('', playerName);
       if (this.hubService.connection.state === HubConnectionState.Connected) {
-        this.hubService.joinRoom(code, playerName);
+        this.hubService.joinRoom(code, playerName, this.gameState.playerId());
       } else {
         this.hubService.startConnection().then(() =>
-          this.hubService.joinRoom(code, playerName)
+          this.hubService.joinRoom(code, playerName, this.gameState.playerId())
         );
       }
     }

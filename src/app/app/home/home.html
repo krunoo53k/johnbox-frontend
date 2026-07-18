@@ -14,12 +14,19 @@
       </button>
 
       <div class="join-section">
+        <input
+          matInput
+          class="player-name-input"
+          placeholder="Your name"
+          [(ngModel)]="playerName"
+          [disabled]="joining"
+        />
         <jc-room-code-input [(code)]="roomCode" [disabled]="joining" />
         <button
           mat-flat-button
           class="action-btn join"
           (click)="joinRoom()"
-          [disabled]="joining || roomCode.length !== 4"
+          [disabled]="joining || roomCode.length !== 4 || !playerName.trim()"
         >
           Join
         </button>
