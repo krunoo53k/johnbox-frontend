@@ -157,10 +157,7 @@ export class GameStateService {
         const pendingName = this.pendingName();
         const pendingIsHost = this.pendingIsHost();
 
-        const selfPlayer = serverPlayers.find(p => {
-          if (pendingIsHost) return p.name === 'Host';
-          return p.name === pendingName;
-        });
+        const selfPlayer = serverPlayers.find(p => p.name === pendingName);
 
         if (selfPlayer) {
           this.playerId.set(selfPlayer.id);
@@ -170,7 +167,7 @@ export class GameStateService {
           if (pendingIsHost) {
             sessionStorage.setItem(`host_${code}`, JSON.stringify({
               playerId: selfPlayer.id,
-              name: 'Host'
+              name: pendingName
             }));
           } else {
             localStorage.setItem(`room_${code}_playerId`, selfPlayer.id);
