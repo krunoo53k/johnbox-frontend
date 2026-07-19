@@ -1,11 +1,22 @@
 <div class="score-display">
-  @for (entry of rankedScores(); track entry.playerId) {
+  @for (entry of displayEntries(); track entry.playerId) {
     <div class="score-row" [class.leader]="entry.rank === 1">
       @if (showRank()) {
         <span class="rank">#{{ entry.rank }}</span>
       }
       <span class="player-name">{{ entry.name }}</span>
-      <span class="player-score">{{ entry.score }}</span>
+      @if (showPreviousScore()) {
+        @if ('previousScore' in entry) {
+          <span class="score-previous">{{ entry.previousScore }}</span>
+          <span class="score-delta" [class.zero]="entry.roundPoints === 0">+{{ entry.roundPoints }}</span>
+          <span class="score-arrow">→</span>
+          <span class="player-score">{{ entry.score }}</span>
+        } @else {
+          <span class="player-score">{{ entry.score }}</span>
+        }
+      } @else {
+        <span class="player-score">{{ entry.score }}</span>
+      }
     </div>
   }
 </div>
