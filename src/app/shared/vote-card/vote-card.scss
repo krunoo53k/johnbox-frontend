@@ -1,26 +1,23 @@
 .vote-card {
-  padding: 1rem;
-  border: 2px solid var(--surface-700);
-  border-radius: 8px;
+  padding: 1.25rem 1.5rem;
+  border: none;
+  border-radius: 12px;
   background: var(--surface-800);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
   cursor: pointer;
-  transition: border-color 0.2s, background 0.2s;
+  transition: border-color 0.2s, background 0.2s, box-shadow 0.2s, transform 0.15s;
 }
 
 .vote-card:hover {
-  border-color: var(--surface-500);
   background: var(--surface-750);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+  transform: translateY(-2px);
 }
 
 .vote-card.selected {
-  border-color: var(--primary-color);
   background: var(--primary-color-200);
-}
-
-.vote-card-id {
-  font-weight: 700;
-  color: var(--primary-color);
-  margin-right: 0.5rem;
+  box-shadow: 0 0 0 2px var(--primary-color), 0 4px 16px rgba(0, 0, 0, 0.4);
+  transform: translateY(-2px);
 }
 
 .vote-card-text {
