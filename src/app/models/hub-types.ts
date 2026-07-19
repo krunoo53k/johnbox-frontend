@@ -21,7 +21,7 @@ export interface RoundData {
 }
 
 export interface VotingAnswer {
-  answerId: string;
+  id: string;
   text: string;
   authorId: string | null;
 }
@@ -30,7 +30,7 @@ export interface AnswerEntry {
   answerId: string;
   text: string;
   playerId: string;
-  authorId?: string | null;
+  authorId: string | null;
 }
 
 export interface ServerError {

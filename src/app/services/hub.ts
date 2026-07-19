@@ -9,7 +9,8 @@ import {
   ServerError,
   FinalScore,
   AnswerEntry,
-  LobbyStatePayload
+  LobbyStatePayload,
+  VotingAnswer
 } from '../models/hub-types';
 
 @Injectable({ providedIn: 'root' })
@@ -119,7 +120,7 @@ export class HubService implements OnDestroy {
       }
     });
 
-    conn.on('votingStarted', (data: { answers: { id: string; text: string; authorId: string | null }[]; prompt: string; blank: string }) => {
+    conn.on('votingStarted', (data: { answers: VotingAnswer[]; prompt: string; blank: string }) => {
       try {
         this.gameState.onVotingStarted(data);
       } catch (e) {
