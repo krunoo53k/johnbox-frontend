@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Block commits directly to protected branches
+BRANCH=$(git symbolic-ref HEAD 2>/dev/null | sed 's|refs/heads/||')
+if [ -z "$BRANCH" ]; then
+    # Detached HEAD — skip
+    exit 0
+fi
+
+PROTECTED_BRANCHES="main"
+for branch in $PROTECTED_BRANCHES; do
+    if [ "$BRANCH" = "$branch" ]; then
+        echo "ERROR: Cannot commit directly to '$branch'."
+        echo "Create a feature branch first: git checkout -b <type>/<name>"
+        echo "  Valid types: feat, fix, refactor, test, docs, chore, perf, style, bug, hotfix"
+        exit 1
+    fi
+done
+
+exit 0
