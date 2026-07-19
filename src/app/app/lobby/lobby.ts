@@ -110,32 +110,37 @@ export class LobbyComponent implements OnInit, OnDestroy {
     const code = this.route.snapshot.params['code'];
     this.gameState.setRoomCode(code);
 
-    // Check for host recovery on refresh
+    // Distinguish host from player using sessionStorage key
     const stored = sessionStorage.getItem(`host_${code}`);
-    if (stored && this.gameState.playerId() === '') {
-      const { playerId } = JSON.parse(stored);
-      this.gameState.setPlayerInfo(playerId, '');
+    if (stored) {
+      // --- Host path ---
+      const hostData = JSON.parse(stored);
+      this.gameState.setPlayerInfo(hostData.playerId, 'Host');
+      this.gameState.setPendingIdentity('Host', true);
       this.gameState.setHost(true);
-      if (this.hubService.connection.state === HubConnectionState.Connected) {
-        this.hubService.registerAsHost(code, playerId);
-      } else {
+
+      if (this.hubService.connection.state !== HubConnectionState.Connected) {
+        // Recovering from page refresh - need to re-register
         this.hubService.startConnection().then(() =>
-          this.hubService.registerAsHost(code, playerId)
+          this.hubService.registerAsHost(code)
         );
       }
-    } else if (this.gameState.playerId() === '') {
-      // Player joining - get name
-      const playerName = prompt('Enter your name:');
-      if (!playerName) {
-        this.router.navigate(['/']);
-        return;
+      // If already connected, host was registered on home page - playerJoined event will confirm
+    } else {
+      // --- Player path ---
+      const playerName = this.gameState.playerName();
+      const cachedPlayerId = localStorage.getItem(`room_${code}_playerId`) || undefined;
+
+      this.gameState.setPendingIdentity(playerName, false);
+      if (cachedPlayerId) {
+        this.gameState.setPlayerInfo(cachedPlayerId, playerName);
       }
-      this.gameState.setPlayerInfo('', playerName);
+
       if (this.hubService.connection.state === HubConnectionState.Connected) {
-        this.hubService.joinRoom(code, playerName);
+        this.hubService.joinRoom(code, playerName, cachedPlayerId);
       } else {
         this.hubService.startConnection().then(() =>
-          this.hubService.joinRoom(code, playerName)
+          this.hubService.joinRoom(code, playerName, cachedPlayerId)
         );
       }
     }
