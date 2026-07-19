@@ -49,11 +49,13 @@
     @if (gameState.roundSubPhase() === 'Voting') {
       <div class="vote-grid">
         @for (answer of gameState.answers(); track answer.answerId) {
-          <jc-vote-card
-            [answer]="answer"
-            [isSelected]="selectedVote === answer.answerId"
-            (vote)="selectVote($event)"
-          />
+          @if (answer.authorId !== gameState.currentPlayer()?.id) {
+            <jc-vote-card
+              [answer]="answer"
+              [isSelected]="selectedVote === answer.answerId"
+              (vote)="selectVote($event)"
+            />
+          }
         }
       </div>
       <button

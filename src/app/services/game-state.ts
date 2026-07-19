@@ -213,12 +213,13 @@ export class GameStateService {
     );
   }
 
-  onVotingStarted(data: { answers: { id: string; text: string }[]; prompt: string; blank: string }): void {
+  onVotingStarted(data: { answers: { id: string; text: string; authorId: string | null }[]; prompt: string; blank: string }): void {
     this.roundSubPhase.set('Voting');
     this.answers.set(data.answers.map(a => ({
       answerId: a.id,
       text: a.text,
-      playerId: ''
+      playerId: a.authorId ?? '',
+      authorId: a.authorId
     })));
   }
 

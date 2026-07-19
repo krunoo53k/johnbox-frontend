@@ -1,12 +1,12 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, effect, runInInjectionContext, EnvironmentInjector } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HubService } from '../../services/hub';
 import { GameStateService } from '../../services/game-state';
 import { PlayerListComponent } from '../../shared/player-list/player-list';
 import { AnswerInputComponent } from '../../shared/answer-input/answer-input';
 import { VoteCardComponent } from '../../shared/vote-card/vote-card';
-import { Player, AnswerEntry } from '../../models/hub-types';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { ServerError } from '../../models/hub-types';
 
 @Component({
   selector: 'jc-game',
@@ -20,20 +20,38 @@ export class GameComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly hubService = inject(HubService);
   protected readonly gameState = inject(GameStateService);
+  private readonly snackBar = inject(MatSnackBar);
 
   answerText = '';
   selectedVote = '';
+  private voteSelection = '';
   private playerNameMap = new Map<string, string>();
+  private readonly _injector = inject(EnvironmentInjector);
 
   ngOnInit(): void {
     const code = this.route.snapshot.params['code'];
     this.gameState.setRoomCode(code);
 
-    // Track player names for score reveal
     this.gameState.players().forEach(p => this.playerNameMap.set(p.id, p.name));
 
-    // Listen for player joined events to update name map
-    // (The gameState already handles this via onPlayerJoined)
+    let firstRun = true;
+    runInInjectionContext(this._injector, () => {
+      effect(() => {
+        const error = this.gameState.error();
+        if (firstRun) {
+          firstRun = false;
+          return;
+        }
+        if (error?.code === 'InvalidVote') {
+          this.snackBar.open("You can't vote for your own answer!", undefined, { duration: 3000, panelClass: 'jc-error-snackbar' });
+          if (this.voteSelection) {
+            this.selectedVote = this.voteSelection;
+            this.voteSelection = '';
+          }
+          this.gameState.clearError();
+        }
+      });
+    });
   }
 
   getPlayerName(playerId: string): string {
@@ -56,8 +74,9 @@ export class GameComponent implements OnInit {
     if (!this.selectedVote) return;
     const code = this.gameState.roomCode();
     if (!code) return;
-    this.hubService.submitVote(code, this.selectedVote);
+    this.voteSelection = this.selectedVote;
     this.selectedVote = '';
+    this.hubService.submitVote(code, this.voteSelection);
   }
 
   leaveRoom(): void {
