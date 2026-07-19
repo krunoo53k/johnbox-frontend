@@ -39,6 +39,10 @@ export class GameStateService {
   readonly playerName = signal<string>('');
   readonly playerId = signal<string>('');
 
+  // Temporary identity tracker for self-resolution after hub registration
+  readonly pendingName = signal<string>('');
+  readonly pendingIsHost = signal<boolean>(false);
+
   // Derived state
   readonly connectedPlayers = computed(() =>
     this.players().filter(p => p.state === 'Connected')
@@ -79,6 +83,20 @@ export class GameStateService {
     this.playerName.set(name);
   }
 
+  setPlayerName(name: string): void {
+    this.playerName.set(name);
+  }
+
+  setPendingIdentity(name: string, isHost: boolean): void {
+    this.pendingName.set(name);
+    this.pendingIsHost.set(isHost);
+  }
+
+  clearPendingIdentity(): void {
+    this.pendingName.set('');
+    this.pendingIsHost.set(false);
+  }
+
   setConnected(connected: boolean): void {
     this.isConnected.set(connected);
   }
@@ -117,6 +135,39 @@ export class GameStateService {
         hasVoted: false
       }];
     });
+
+    // Self-identity resolution: capture the server-assigned playerId
+    if (!this.playerId()) {
+      const pendingName = this.pendingName();
+      const pendingIsHost = this.pendingIsHost();
+
+      const isHostMatch = pendingIsHost && data.name === 'Host';
+      const isPlayerMatch = !pendingIsHost && data.name === pendingName;
+
+      if (isHostMatch || isPlayerMatch) {
+        this.playerId.set(data.playerId);
+        this.playerName.set(data.name);
+
+        const code = this.roomCode();
+        if (pendingIsHost) {
+          sessionStorage.setItem(`host_${code}`, JSON.stringify({
+            playerId: data.playerId,
+            name: 'Host'
+          }));
+        } else {
+          localStorage.setItem(`room_${code}_playerId`, data.playerId);
+        }
+
+        this.clearPendingIdentity();
+      }
+    } else if (this.isHost()) {
+      // Host already has a playerId - update isHost flag on the joined player
+      this.players.update(players =>
+        players.map(p =>
+          p.id === data.playerId ? { ...p, isHost: false } : p
+        )
+      );
+    }
   }
 
   onPlayerLeft(data: { playerId: string }): void {
