@@ -199,7 +199,7 @@ export class HubService implements OnDestroy {
   }
 
   async submitVote(code: string, vote: string): Promise<void> {
-    await this.connection.invoke('submitVote', code, { vote });
+    await this.connection.invoke('SubmitInput', code, { vote });
   }
 
   async leaveRoom(code: string): Promise<void> {
