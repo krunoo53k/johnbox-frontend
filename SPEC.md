@@ -252,18 +252,18 @@ if (stored) {
 Each round has sub-phases managed by the game state in `GameStateService`:
 
 1. **Submitting** (`roundStarted` event):
-   - Players see a text input + submit button.
-   - Host sees the prompt + list of who has submitted.
-   - `timerTick` events begin — countdown display starts.
-   - Player calls `submitInput({ text })`.
-   - Round completes when all players submit OR timer expires (server-side).
+    - All participants (host and players) see a text input + submit button.
+    - Host also sees a submitter count (X / Y submitted).
+    - `timerTick` events begin — countdown display starts.
+    - Any participant calls `submitInput({ text })`.
+    - Round completes when all participants submit OR timer expires (server-side).
 
 2. **Voting** (`votingStarted` event):
-   - Server shuffles all answers, strips all `playerId` fields, assigns opaque `answerId` values.
-   - All players see anonymized answers as cards with `answerId` labels.
-   - `timerTick` events continue — countdown display continues.
-   - Players select one answer by its `answerId` and call `submitVote({ vote: answerId })`.
-   - Round completes when all players vote (server-side).
+    - Server shuffles all answers, strips all `playerId` fields, assigns opaque `answerId` values.
+    - All participants see anonymized answers as cards with `answerId` labels.
+    - `timerTick` events continue — countdown display continues.
+    - Any participant selects one answer by its `answerId` and calls `submitVote({ vote: answerId })`.
+    - Round completes when all participants vote (server-side).
 
 3. **Scoring & Reveal** (`roundResults` event):
    - Server calculates points: +1 for picking the real answer, +1 for each

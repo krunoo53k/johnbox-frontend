@@ -35,7 +35,7 @@
     }
 
     <!-- Submitting phase -->
-    @if (gameState.roundSubPhase() === 'Submitting' && !gameState.isHost()) {
+    @if (gameState.roundSubPhase() === 'Submitting') {
       <jc-answer-input
         [disabled]="gameState.currentPlayer()?.hasSubmitted ?? false"
         [text]="answerText"
@@ -46,7 +46,7 @@
     }
 
     <!-- Voting phase -->
-    @if (gameState.roundSubPhase() === 'Voting' && !gameState.isHost()) {
+    @if (gameState.roundSubPhase() === 'Voting') {
       <div class="vote-grid">
         @for (answer of gameState.answers(); track answer.answerId) {
           <jc-vote-card

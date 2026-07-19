@@ -1,6 +1,5 @@
-import { Component, inject, OnInit, computed } from '@angular/core';
+import { Component, inject, OnInit, computed, effect, runInInjectionContext, Injector } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HubService } from '../../services/hub';
 import { GameStateService } from '../../services/game-state';
 import { ScoreDisplayComponent } from '../../shared/score-display/score-display';
@@ -17,6 +16,7 @@ export class GameOverComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly hubService = inject(HubService);
   protected readonly gameState = inject(GameStateService);
+  private readonly injector = inject(Injector);
 
   finalScores = computed(() => {
     const players = this.gameState.players();
@@ -30,6 +30,19 @@ export class GameOverComponent implements OnInit {
   ngOnInit(): void {
     const code = this.route.snapshot.params['code'];
     this.gameState.setRoomCode(code);
+
+    // Navigate to game when phase transitions away from GameOver (e.g. after Play Again)
+    runInInjectionContext(this.injector, () => {
+      effect(() => {
+        const phase = this.gameState.phase();
+        if (phase === 'InRound') {
+          const code = this.gameState.roomCode();
+          if (code) {
+            this.router.navigate([this.gameState.isHost() ? '/host/game' : '/game', code]);
+          }
+        }
+      });
+    });
   }
 
   playAgain(): void {

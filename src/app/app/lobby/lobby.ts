@@ -1,6 +1,5 @@
-import { Component, inject, OnInit, OnDestroy } from '@angular/core';
+import { Component, inject, OnInit, effect, runInInjectionContext, Injector } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HubConnectionState } from '@microsoft/signalr';
 import { HubService } from '../../services/hub';
 import { GameStateService } from '../../services/game-state';
@@ -13,11 +12,12 @@ import { PlayerListComponent } from '../../shared/player-list/player-list';
   templateUrl: './lobby.html',
   styleUrls: ['./lobby.scss']
 })
-export class LobbyComponent implements OnInit, OnDestroy {
+export class LobbyComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly hubService = inject(HubService);
   protected readonly gameState = inject(GameStateService);
+  private readonly injector = inject(Injector);
 
   ngOnInit(): void {
     const code = this.route.snapshot.params['code'];
@@ -57,6 +57,19 @@ export class LobbyComponent implements OnInit, OnDestroy {
         );
       }
     }
+
+    // Navigate to game when phase transitions to InRound
+    runInInjectionContext(this.injector, () => {
+      effect(() => {
+        const phase = this.gameState.phase();
+        if (phase === 'InRound') {
+          const code = this.gameState.roomCode();
+          if (code) {
+            this.router.navigate([this.gameState.isHost() ? '/host/game' : '/game', code]);
+          }
+        }
+      });
+    });
   }
 
   async startGame(): Promise<void> {
@@ -76,9 +89,5 @@ export class LobbyComponent implements OnInit, OnDestroy {
       await this.hubService.leaveRoom(code);
     }
     this.router.navigate(['/']);
-  }
-
-  ngOnDestroy(): void {
-    // Nothing to clean up - HubService handles it
   }
 }
