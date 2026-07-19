@@ -202,6 +202,10 @@ export class HubService implements OnDestroy {
     await this.connection.invoke('SubmitInput', code, { vote });
   }
 
+  async advanceRound(code: string): Promise<void> {
+    await this.connection.invoke('AdvanceRound', code);
+  }
+
   async leaveRoom(code: string): Promise<void> {
     try {
       await this.connection.invoke('leaveRoom', code);

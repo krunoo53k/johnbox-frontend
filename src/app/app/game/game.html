@@ -68,24 +68,6 @@
       </button>
     }
 
-    <!-- Scoring / Results phase -->
-    @if (gameState.roundSubPhase() === 'Scoring') {
-      <div class="results-section">
-        @for (answer of gameState.answers(); track answer.answerId) {
-          <div class="result-row" [class.correct]="answer.playerId === '' || gameState.currentPlayer()?.id === answer.playerId">
-            <span class="result-text">{{ answer.text }}</span>
-            @if (answer.playerId !== '') {
-              <span class="result-author">
-                By: {{ getPlayerName(answer.playerId) }}
-              </span>
-            } @else {
-              <span class="result-badge real">REAL</span>
-            }
-          </div>
-        }
-      </div>
-    }
-
     <!-- Host view: player list with scores -->
     @if (gameState.isHost()) {
       <jc-player-list

@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, effect, runInInjectionContext, EnvironmentInjector } from '@angular/core';
+import { Component, inject, OnInit, effect, runInInjectionContext, Injector } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { HubService } from '../../services/hub';
 import { GameStateService } from '../../services/game-state';
@@ -26,7 +26,7 @@ export class GameComponent implements OnInit {
   selectedVote = '';
   private voteSelection = '';
   private playerNameMap = new Map<string, string>();
-  private readonly _injector = inject(EnvironmentInjector);
+  private readonly _injector = inject(Injector);
 
   ngOnInit(): void {
     const code = this.route.snapshot.params['code'];
@@ -49,6 +49,18 @@ export class GameComponent implements OnInit {
             this.voteSelection = '';
           }
           this.gameState.clearError();
+        }
+      });
+    });
+
+    runInInjectionContext(this._injector, () => {
+      effect(() => {
+        const phase = this.gameState.phase();
+        if (phase === 'RoundResults') {
+          const code = this.gameState.roomCode();
+          if (code) {
+            this.router.navigate([this.gameState.isHost() ? '/host/score' : '/score', code]);
+          }
         }
       });
     });
