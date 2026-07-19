@@ -11,6 +11,12 @@ import {
   LobbyStatePayload
 } from '../models/hub-types';
 
+export interface RoundHistoryEntry {
+  round: number;
+  scores: Record<string, number>;
+  answers: AnswerEntry[];
+}
+
 @Injectable({ providedIn: 'root' })
 export class GameStateService {
   // Core state
@@ -26,6 +32,10 @@ export class GameStateService {
   readonly answers = signal<AnswerEntry[]>([]);
   readonly scores = signal<Record<string, number>>({});
   readonly roundSubPhase = signal<RoundSubPhase>('Submitting');
+
+  // Round results data for score page
+  readonly currentRoundData = signal<RoundHistoryEntry | null>(null);
+  readonly roundHistory = signal<RoundHistoryEntry[]>([]);
 
   // Timer state
   readonly timerSecondsRemaining = signal(0);
@@ -72,6 +82,14 @@ export class GameStateService {
   readonly currentPlayer = computed(() => {
     const id = this.playerId();
     return this.players().find(p => p.id === id) ?? null;
+  });
+
+  readonly currentPlayerNameMap = computed(() => {
+    const map = new Map<string, string>();
+    for (const p of this.players()) {
+      map.set(p.id, p.name);
+    }
+    return map;
   });
 
   // Called by HubService event handlers
@@ -231,6 +249,14 @@ export class GameStateService {
     this.roundSubPhase.set('Scoring');
     this.answers.set(data.answers);
     this.scores.set(data.scores);
+
+    const entry: RoundHistoryEntry = {
+      round: data.roundNumber,
+      scores: data.scores,
+      answers: data.answers
+    };
+    this.currentRoundData.set(entry);
+    this.roundHistory.update(h => [...h, entry]);
   }
 
   onGameOver(data: { finalScores: FinalScore[]; totalRounds: number }): void {
@@ -257,6 +283,7 @@ export class GameStateService {
     this.roundSubPhase.set('Submitting');
     this.timerSecondsRemaining.set(0);
     this.timerTotalSeconds.set(0);
+    this.currentRoundData.set(null);
   }
 
   submitAnswer(text: string): void {
