@@ -14,7 +14,7 @@ export const authGuard = (
     return router.parseUrl('/');
   }
 
-  if (gameState.roomCode() === code && gameState.isConnected()) {
+  if (gameState.roomCode() === code) {
     return true;
   }
 
