@@ -1,0 +1,121 @@
+import { Component, inject, OnInit, computed, effect, runInInjectionContext, Injector } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { HubService } from '../../services/hub';
+import { GameStateService } from '../../services/game-state';
+import { ScoreDisplayComponent } from '../../shared/score-display/score-display';
+import { FinalScore } from '../../models/hub-types';
+
+@Component({
+  selector: 'jc-score-round',
+  standalone: true,
+  imports: [ScoreDisplayComponent],
+  templateUrl: './score-round.html',
+  styleUrls: ['./score-round.scss']
+})
+export class ScoreRoundComponent implements OnInit {
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly hubService = inject(HubService);
+  protected readonly gameState = inject(GameStateService);
+  private readonly injector = inject(Injector);
+
+  timerSeconds = 5;
+  private timerInterval: ReturnType<typeof setInterval> | null = null;
+  isAdvancing = false;
+
+  roundNumber = computed(() => this.gameState.currentRoundData()?.round ?? this.gameState.currentRound());
+
+  finalScores = computed<FinalScore[]>(() => {
+    const players = this.gameState.players();
+    return players.map(p => ({
+      playerId: p.id,
+      name: p.name,
+      score: p.score
+    })).sort((a, b) => b.score - a.score);
+  });
+
+  roundPoints = computed<Record<string, number> | null>(() => {
+    return this.gameState.currentRoundData()?.scores ?? null;
+  });
+
+  answers = computed(() => {
+    return this.gameState.currentRoundData()?.answers ?? [];
+  });
+
+  playerNameMap = computed(() => this.gameState.currentPlayerNameMap());
+
+  timerProgress = computed(() => {
+    return (this.timerSeconds / 5) * 100;
+  });
+
+  ngOnInit(): void {
+    const code = this.route.snapshot.params['code'];
+    this.gameState.setRoomCode(code);
+
+    this.startTimer();
+
+    runInInjectionContext(this.injector, () => {
+      effect(() => {
+        const phase = this.gameState.phase();
+        if (phase === 'InRound' || phase === 'GameOver') {
+          this.stopTimer();
+          const roomCode = this.gameState.roomCode();
+          if (roomCode) {
+            this.router.navigate([this.gameState.isHost() ? '/host/game' : '/game', roomCode]);
+          }
+        }
+      });
+    });
+  }
+
+  startTimer(): void {
+    this.timerSeconds = 5;
+    this.isAdvancing = false;
+    this.timerInterval = setInterval(() => {
+      this.timerSeconds--;
+      if (this.timerSeconds <= 0) {
+        this.stopTimer();
+        this.advanceRound();
+      }
+    }, 1000);
+  }
+
+  stopTimer(): void {
+    if (this.timerInterval) {
+      clearInterval(this.timerInterval);
+      this.timerInterval = null;
+    }
+  }
+
+  nextRound(): void {
+    if (this.isAdvancing || this.gameState.isHost()) {
+      this.stopTimer();
+      this.advanceRound();
+    }
+  }
+
+  private advanceRound(): void {
+    if (this.isAdvancing) return;
+    this.isAdvancing = true;
+    const code = this.gameState.roomCode();
+    if (code) {
+      this.hubService.advanceRound(code).catch((e: unknown) => {
+        console.error('Failed to advance round:', e);
+        this.isAdvancing = false;
+        this.startTimer();
+      });
+    }
+  }
+
+  leaveRoom(): void {
+    const code = this.gameState.roomCode();
+    if (code) {
+      this.hubService.leaveRoom(code);
+    }
+    this.router.navigate(['/']);
+  }
+
+  ngOnDestroy(): void {
+    this.stopTimer();
+  }
+}

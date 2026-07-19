@@ -1,0 +1,70 @@
+<div class="score-round-container">
+  <div class="score-round-card">
+    <h1 class="title">Round {{ roundNumber() }} Results</h1>
+
+    <!-- Timer bar -->
+    <div class="timer-bar">
+      <div
+        class="timer-fill"
+        [style.width.%]="timerProgress()"
+      ></div>
+      <span class="timer-text">{{ timerSeconds }}s</span>
+    </div>
+
+    <!-- Player scores -->
+    <div class="scores-section">
+      <h2 class="section-title">Standings</h2>
+      <jc-score-display
+        [scores]="finalScores()"
+        [showRank]="true"
+        [showPreviousScore]="true"
+        [roundPointsMap]="roundPoints()"
+        [playerNameMap]="playerNameMap()"
+      />
+    </div>
+
+    <!-- Round answers -->
+    @if (answers().length > 0) {
+      <div class="answers-section">
+        <h2 class="section-title">Round Answers</h2>
+        <div class="answers-list">
+          @for (answer of answers(); track answer.answerId) {
+            <div class="answer-row" [class.real-answer]="answer.playerId === ''">
+              <span class="answer-text">{{ answer.text }}</span>
+              @if (answer.playerId !== '') {
+                <span class="answer-author">
+                  By: {{ playerNameMap()?.get(answer.playerId) ?? 'Unknown' }}
+                </span>
+                <span class="answer-points">
+                  +{{ roundPoints()?.[answer.playerId] ?? 0 }} pt{{ (roundPoints()?.[answer.playerId] ?? 0) === 1 ? '' : 's' }}
+                </span>
+              } @else {
+                <span class="answer-badge real">REAL</span>
+              }
+            </div>
+          }
+        </div>
+      </div>
+    }
+
+    <!-- Host button -->
+    @if (gameState.isHost()) {
+      <button
+        mat-flat-button
+        class="next-round-btn"
+        (click)="nextRound()"
+        [disabled]="isAdvancing"
+      >
+        @if (isAdvancing) {Advancing...} @else {Next Round}
+      </button>
+    }
+
+    <button
+      mat-stroked-button
+      class="leave-btn"
+      (click)="leaveRoom()"
+    >
+      Leave Room
+    </button>
+  </div>
+</div>

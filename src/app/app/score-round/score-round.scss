@@ -1,0 +1,129 @@
+.score-round-container {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  min-height: 100vh;
+  background: #121212;
+  padding: 1rem;
+}
+
+.score-round-card {
+  text-align: center;
+  max-width: 500px;
+  width: 100%;
+}
+
+.title {
+  font-size: 2rem;
+  font-weight: 800;
+  color: #fff;
+  margin-bottom: 1rem;
+}
+
+.timer-bar {
+  position: relative;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 3px;
+  overflow: hidden;
+  margin-bottom: 1.5rem;
+}
+
+.timer-fill {
+  height: 100%;
+  background: #bb86fc;
+  transition: width 1s linear;
+}
+
+.timer-text {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.6);
+  margin-top: 0.25rem;
+}
+
+.section-title {
+  color: #fff;
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin-bottom: 0.75rem;
+  text-align: left;
+}
+
+.scores-section {
+  margin-bottom: 1.5rem;
+}
+
+.answers-section {
+  margin-bottom: 1.5rem;
+}
+
+.answers-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.answer-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.75rem 1rem;
+  background: #1e1e1e;
+  border-radius: 8px;
+  border: 1px solid #333;
+  text-align: left;
+}
+
+.answer-row.real-answer {
+  border-color: #bb86fc;
+}
+
+.answer-text {
+  color: #fff;
+  font-weight: 500;
+  font-size: 0.95rem;
+}
+
+.answer-author {
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.answer-points {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #4ade80;
+  align-self: flex-start;
+}
+
+.answer-badge {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 4px;
+  align-self: flex-start;
+}
+
+.answer-badge.real {
+  background: #bb86fc;
+  color: #000;
+}
+
+.next-round-btn {
+  width: 100%;
+  margin-bottom: 0.75rem;
+  padding: 0.75rem;
+  font-size: 1.1rem;
+}
+
+.next-round-btn:disabled {
+  opacity: 0.5;
+}
+
+.leave-btn {
+  width: 100%;
+}
