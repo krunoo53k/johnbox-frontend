@@ -58,6 +58,8 @@ game-over scores.
 | `/host/game/:code` | `game.component.ts` | Host only | Active game view. Host sees round info + player list + vote tally. |
 | `/lobby/:code` | `lobby.component.ts` | Players | Players see waiting screen + their name. |
 | `/game/:code` | `game.component.ts` | Players | Players see answer input or voting cards. |
+| `/host/score/:code` | `score-round.component.ts` | Host only | Inter-round score review. Shows ranked scores with per-round deltas, round answers, 5s countdown timer. Host sees "Next Round" button. |
+| `/score/:code` | `score-round.component.ts` | Players | Inter-round score review. Same as host view but without "Next Round" button. Auto-navigates back to game after timer expires or host advances. |
 | `/game-over/:code` | `game-over.component.ts` | Both | Final scores, "Play Again" button (host only). |
 | `**` | (redirect to `/`) | All | Catch-all redirect. |
 
@@ -148,7 +150,8 @@ In zoneless + OnPush mode:
 | `joinRoom` | `code: string, playerName: string, existingPlayerId?: string` | Player enters room code + name. `existingPlayerId` is populated on reconnect. |
 | `startGame` | `code: string` | Host clicks "Start Game" in lobby (only when ≥ 2 players joined). |
 | `submitInput` | `code: string, payload: { text: string }` | Player submits an answer during the Submitting phase. |
-|| `submitVote` | `code: string, payload: { vote: string }` | Player votes during the Voting phase. `vote` is the `answerId` of the chosen answer (not playerId — answers are anonymized during voting). |
+| `submitVote` | `code: string, payload: { vote: string }` | Player votes during the Voting phase. `vote` is the `answerId` of the chosen answer (not playerId — answers are anonymized during voting). |
+| `advanceRound` | `code: string` | Host clicks "Next Round" on the score page, or timer expires. Transitions from `RoundResults` to next round or `GameOver`. |
 | `leaveRoom` | `code: string` | Player clicks "Leave Room" button. |
 
 ### 4.3 Server → Client (group broadcasts)
@@ -192,12 +195,12 @@ with state `Left` means the player is actually out.
 ## 5. Room lifecycle (frontend view)
 
 ```
-Home Page                          Lobby                          Game                           Game Over
-───────                          ─────                          ────                           ─────────
+Home Page                          Lobby                          Game                       Score Review                    Game Over
+───────                          ─────                          ────                       ──────────                    ─────────
 
-[Create Room] ─────────────────► [Room code generated]      [Round N: prompt shown]      [Final scores displayed]
-                                   │                          │                            ▲
-[Join Room] ──► [Enter code] ──► [Waiting for host] ───────► [Submit answer] ──────────► [Vote on answer]
+[Create Room] ─────────────────► [Room code generated]      [Round N: prompt shown]      ─────► [Scores + answers]      [Final scores displayed]
+                                   │                          │                            │         (5s countdown)            ▲
+[Join Room] ──► [Enter code] ──► [Waiting for host] ───────► [Submit answer] ──────────► [Vote on answer] ───────────────┘
                                    │                          │                            │
                                    └──► [Players join] ─────► [Round results] ───────────┘
                                    │
@@ -266,17 +269,30 @@ Each round has sub-phases managed by the game state in `GameStateService`:
     - Round completes when all participants vote (server-side).
 
 3. **Scoring & Reveal** (`roundResults` event):
-   - Server calculates points: +1 for picking the real answer, +1 for each
-     vote a fake answer receives.
-   - `roundResults` event sent with full breakdown: each answer now has its
-     `playerId` revealed (who wrote it), who voted for what, and updated scores.
-   - UI shows the answers with correct/incorrect indicators.
-   - `timerTick` events stop.
+    - Server calculates points: +1 for picking the real answer, +1 for each
+      vote a fake answer receives.
+    - `roundResults` event sent with full breakdown: each answer now has its
+      `playerId` revealed (who wrote it), who voted for what, and updated scores.
+    - `GameStateService.onRoundResults()` stores the round data in `currentRoundData`
+      and appends to `roundHistory`.
+    - Phase transitions to `RoundResults`.
 
-4. **Next round or Game Over**:
-   - After N rounds (default 5), `gameOver` event fires.
-   - Navigate to `/game-over/{code}`.
-   - Host sees "Play Again" button → resets room, back to lobby.
+4. **Score Review Page**:
+    - Frontend navigates to `/score/:code` (players) or `/host/score/:code` (host).
+    - Score page displays:
+      - Ranked player scores with cumulative totals and per-round point deltas
+      - Round answers with author names, point values, and REAL badge
+      - 5-second countdown timer bar
+    - Host sees "Next Round" button to advance immediately.
+    - Timer expires after 5 seconds → auto-advances (calls `advanceRound`).
+    - Host clicks "Next Round" → calls `advanceRound(code)` hub method.
+    - Backend transitions to next round (`InRound`) or `GameOver`.
+    - Frontend navigates back to game component on `InRound` phase, or to game-over on `GameOver`.
+
+5. **Next round or Game Over**:
+    - After N rounds (default 5), `gameOver` event fires.
+    - Navigate to `/game-over/{code}`.
+    - Host sees "Play Again" button → resets room, back to lobby.
 
 ### 5.4 Game Over flow
 
@@ -416,6 +432,10 @@ export class GameStateService {
   readonly scores = signal<Record<string, number>>({});
   readonly roundSubPhase = signal<RoundSubPhase>('Submitting');
 
+  // Round results data (for score page)
+  readonly currentRoundData = signal<RoundHistoryEntry | null>(null);
+  readonly roundHistory = signal<RoundHistoryEntry[]>([]);
+
   // Timer state (from timerTick events)
   readonly timerSecondsRemaining = signal(0);
   readonly timerTotalSeconds = signal(0);
@@ -424,6 +444,13 @@ export class GameStateService {
   readonly isConnected = signal(false);
   readonly error = signal<ServerError | null>(null);
   readonly isHost = signal(false);
+
+  // Derived state
+  readonly currentPlayerNameMap = computed(() => {
+    const map = new Map<string, string>();
+    for (const p of this.players()) { map.set(p.id, p.name); }
+    return map;
+  });
 
   // Methods for actions
   submitAnswer(text: string): void { ... }
@@ -439,6 +466,12 @@ export class GameStateService {
   private onRoundResults(data: { answers: AnswerEntry[]; scores: Record<string, number>; roundNumber: number }): void { ... }
   private onGameOver(data: { finalScores: FinalScore[]; totalRounds: number }): void { ... }
   private onError(data: ServerError): void { ... }
+}
+
+interface RoundHistoryEntry {
+  round: number;
+  scores: Record<string, number>;
+  answers: AnswerEntry[];
 }
 ```
 
