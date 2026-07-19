@@ -8,7 +8,8 @@ import {
   RoundData,
   ServerError,
   FinalScore,
-  AnswerEntry
+  AnswerEntry,
+  LobbyStatePayload
 } from '../models/hub-types';
 
 @Injectable({ providedIn: 'root' })
@@ -55,7 +56,7 @@ export class HubService implements OnDestroy {
       const playerName = this.gameState.playerName();
       if (roomCode && playerId && playerName) {
         if (this.gameState.isHost()) {
-          this.registerAsHost(roomCode);
+          this.registerAsHost(roomCode, playerName);
         } else {
           this.joinRoom(roomCode, playerName, playerId);
         }
@@ -70,6 +71,18 @@ export class HubService implements OnDestroy {
         this.gameState.onError({
           code: 'HUB_ERROR',
           message: 'Failed to process player joined event'
+        });
+      }
+    });
+
+    conn.on('lobbyState', (data: LobbyStatePayload) => {
+      try {
+        this.gameState.onLobbyState(data);
+      } catch (e) {
+        console.error('Error handling lobbyState:', e);
+        this.gameState.onError({
+          code: 'HUB_ERROR',
+          message: 'Failed to process lobby state event'
         });
       }
     });
@@ -169,8 +182,8 @@ export class HubService implements OnDestroy {
     }
   }
 
-  async registerAsHost(code: string): Promise<void> {
-    await this.connection.invoke('registerAsHost', code);
+  async registerAsHost(code: string, playerName: string): Promise<void> {
+    await this.connection.invoke('registerAsHost', code, playerName);
   }
 
   async joinRoom(code: string, playerName: string, existingPlayerId?: string): Promise<void> {

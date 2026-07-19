@@ -7,7 +7,8 @@ import {
   RoundData,
   AnswerEntry,
   ServerError,
-  FinalScore
+  FinalScore,
+  LobbyStatePayload
 } from '../models/hub-types';
 
 @Injectable({ providedIn: 'root' })
@@ -135,39 +136,52 @@ export class GameStateService {
         hasVoted: false
       }];
     });
+  }
 
-    // Self-identity resolution: capture the server-assigned playerId
-    if (!this.playerId()) {
-      const pendingName = this.pendingName();
-      const pendingIsHost = this.pendingIsHost();
+  onLobbyState(data: LobbyStatePayload): void {
+    this.phase.set(data.phase);
 
-      const isHostMatch = pendingIsHost && data.name === 'Host';
-      const isPlayerMatch = !pendingIsHost && data.name === pendingName;
+    this.players.update(players => {
+      const serverPlayers = data.players.map(p => ({
+        id: p.playerId,
+        name: p.name,
+        isHost: p.isHost,
+        score: p.score,
+        state: p.state as ConnectionState,
+        hasSubmitted: false,
+        hasVoted: false
+      }));
 
-      if (isHostMatch || isPlayerMatch) {
-        this.playerId.set(data.playerId);
-        this.playerName.set(data.name);
+      // Identity resolution: capture server-assigned playerId
+      if (!this.playerId()) {
+        const pendingName = this.pendingName();
+        const pendingIsHost = this.pendingIsHost();
 
-        const code = this.roomCode();
-        if (pendingIsHost) {
-          sessionStorage.setItem(`host_${code}`, JSON.stringify({
-            playerId: data.playerId,
-            name: 'Host'
-          }));
-        } else {
-          localStorage.setItem(`room_${code}_playerId`, data.playerId);
+        const selfPlayer = serverPlayers.find(p => {
+          if (pendingIsHost) return p.name === 'Host';
+          return p.name === pendingName;
+        });
+
+        if (selfPlayer) {
+          this.playerId.set(selfPlayer.id);
+          this.playerName.set(selfPlayer.name);
+
+          const code = this.roomCode();
+          if (pendingIsHost) {
+            sessionStorage.setItem(`host_${code}`, JSON.stringify({
+              playerId: selfPlayer.id,
+              name: 'Host'
+            }));
+          } else {
+            localStorage.setItem(`room_${code}_playerId`, selfPlayer.id);
+          }
+
+          this.clearPendingIdentity();
         }
-
-        this.clearPendingIdentity();
       }
-    } else if (this.isHost()) {
-      // Host already has a playerId - update isHost flag on the joined player
-      this.players.update(players =>
-        players.map(p =>
-          p.id === data.playerId ? { ...p, isHost: false } : p
-        )
-      );
-    }
+
+      return serverPlayers;
+    });
   }
 
   onPlayerLeft(data: { playerId: string }): void {

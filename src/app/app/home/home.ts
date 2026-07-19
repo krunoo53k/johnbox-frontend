@@ -57,8 +57,12 @@ export class HomeComponent implements OnInit {
       this.gameState.setPendingIdentity(this.playerName.trim(), true);
       sessionStorage.setItem('playerName', this.playerName.trim());
       await this.hubService.startConnection();
-      await this.hubService.registerAsHost(code);
+      await this.hubService.registerAsHost(code, this.playerName.trim());
       this.gameState.setHost(true);
+      sessionStorage.setItem(`host_${code}`, JSON.stringify({
+        playerId: this.gameState.playerId() || 'pending',
+        name: this.playerName.trim()
+      }));
       this.router.navigate(['/host/lobby', code]);
     } catch (e) {
       console.error('Failed to create room:', e);

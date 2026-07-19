@@ -41,3 +41,9 @@ export interface FinalScore {
   name: string;
   score: number;
 }
+
+export interface LobbyStatePayload {
+  phase: RoomPhase;
+  playerCount: number;
+  players: { playerId: string; name: string; isHost: boolean; score: number; state: string }[];
+}

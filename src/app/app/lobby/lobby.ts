@@ -28,14 +28,14 @@ export class LobbyComponent implements OnInit, OnDestroy {
     if (stored) {
       // --- Host path ---
       const hostData = JSON.parse(stored);
-      this.gameState.setPlayerInfo(hostData.playerId, 'Host');
-      this.gameState.setPendingIdentity('Host', true);
+      this.gameState.setPlayerInfo(hostData.playerId, hostData.name);
+      this.gameState.setPendingIdentity(hostData.name, true);
       this.gameState.setHost(true);
 
       if (this.hubService.connection.state !== HubConnectionState.Connected) {
         // Recovering from page refresh - need to re-register
         this.hubService.startConnection().then(() =>
-          this.hubService.registerAsHost(code)
+          this.hubService.registerAsHost(code, hostData.name)
         );
       }
       // If already connected, host was registered on home page - playerJoined event will confirm
