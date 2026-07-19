@@ -1,0 +1,31 @@
+<div class="game-over-container">
+  <div class="game-over-card">
+    <h1 class="title">Game Over!</h1>
+
+    <div class="scores-section">
+      <h2 class="section-title">Final Scores</h2>
+      <jc-score-display
+        [scores]="finalScores()"
+        [showRank]="true"
+      />
+    </div>
+
+    @if (gameState.isHost()) {
+      <button
+        mat-flat-button
+        class="play-again-btn"
+        (click)="playAgain()"
+      >
+        Play Again
+      </button>
+    }
+
+    <button
+      mat-stroked-button
+      class="leave-btn"
+      (click)="leaveRoom()"
+    >
+      Leave Room
+    </button>
+  </div>
+</div>

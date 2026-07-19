@@ -1,0 +1,45 @@
+<div class="home-container">
+  <div class="home-card">
+    <h1 class="title">JohnCube</h1>
+    <p class="subtitle">Jackbox-style party game</p>
+
+    <div class="name-section">
+      <input
+        matInput
+        type="text"
+        class="name-input"
+        placeholder="Enter your username"
+        [(ngModel)]="playerName"
+        (keydown.enter)="createRoom()"
+        maxlength="20"
+      />
+    </div>
+
+    <div class="actions">
+      <button
+        mat-flat-button
+        class="action-btn create"
+        (click)="createRoom()"
+        [disabled]="creating"
+      >
+        Create Room
+      </button>
+
+      <div class="join-section">
+        <jc-room-code-input [(code)]="roomCode" [disabled]="joining" />
+        <button
+          mat-flat-button
+          class="action-btn join"
+          (click)="joinRoom()"
+          [disabled]="joining || roomCode.length !== 4"
+        >
+          Join
+        </button>
+      </div>
+    </div>
+
+    @if (error()) {
+      <div class="error-msg">{{ error() }}</div>
+    }
+  </div>
+</div>

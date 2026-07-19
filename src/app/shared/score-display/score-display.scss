@@ -1,0 +1,43 @@
+.score-display {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.score-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+  background: var(--surface-800);
+  border-radius: 8px;
+  border: 1px solid var(--surface-700);
+}
+
+.score-row.leader {
+  border-color: var(--primary-color);
+  background: var(--primary-color-900);
+}
+
+.rank {
+  font-weight: 700;
+  color: var(--text-500);
+  min-width: 2ch;
+}
+
+.score-row.leader .rank {
+  color: var(--primary-color);
+}
+
+.player-name {
+  flex: 1;
+  font-weight: 500;
+  color: var(--text-0);
+}
+
+.player-score {
+  font-weight: 700;
+  font-size: 1.25rem;
+  color: var(--primary-color);
+}

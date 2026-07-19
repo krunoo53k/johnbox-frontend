@@ -9,78 +9,8 @@ import { ScoreDisplayComponent } from '../../shared/score-display/score-display'
   selector: 'jc-game-over',
   standalone: true,
   imports: [ScoreDisplayComponent],
-  template: `
-    <div class="game-over-container">
-      <div class="game-over-card">
-        <h1 class="title">Game Over!</h1>
-
-        <div class="scores-section">
-          <h2 class="section-title">Final Scores</h2>
-          <jc-score-display
-            [scores]="finalScores()"
-            [showRank]="true"
-          />
-        </div>
-
-        @if (gameState.isHost()) {
-          <button
-            mat-flat-button
-            class="play-again-btn"
-            (click)="playAgain()"
-          >
-            Play Again
-          </button>
-        }
-
-        <button
-          mat-stroked-button
-          class="leave-btn"
-          (click)="leaveRoom()"
-        >
-          Leave Room
-        </button>
-      </div>
-    </div>
-  `,
-  styles: [`
-    .game-over-container {
-      display: flex;
-      justify-content: center;
-      align-items: flex-start;
-      min-height: 100vh;
-      background: #121212;
-      padding: 1rem;
-    }
-    .game-over-card {
-      text-align: center;
-      max-width: 500px;
-      width: 100%;
-    }
-    .title {
-      font-size: 2rem;
-      font-weight: 800;
-      color: #fff;
-      margin-bottom: 1.5rem;
-    }
-    .section-title {
-      color: #fff;
-      font-size: 1.25rem;
-      font-weight: 600;
-      margin-bottom: 1rem;
-    }
-    .scores-section {
-      margin-bottom: 1.5rem;
-    }
-    .play-again-btn {
-      width: 100%;
-      margin-bottom: 0.75rem;
-      padding: 0.75rem;
-      font-size: 1.1rem;
-    }
-    .leave-btn {
-      width: 100%;
-    }
-  `]
+  templateUrl: './game-over.html',
+  styleUrls: ['./game-over.scss']
 })
 export class GameOverComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);

@@ -1,0 +1,23 @@
+.room-code-input {
+  text-transform: uppercase;
+  letter-spacing: 0.5em;
+  font-size: 1.5rem;
+  text-align: center;
+  width: 100%;
+  max-width: 200px;
+  padding: 0.5rem;
+  border: 2px solid var(--surface-700);
+  border-radius: 8px;
+  background: var(--surface-800);
+  color: var(--text-0);
+}
+
+.room-code-input:focus {
+  outline: none;
+  border-color: var(--primary-color);
+}
+
+.room-code-input:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

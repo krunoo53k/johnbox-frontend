@@ -1,0 +1,41 @@
+<div class="lobby-container">
+  <div class="lobby-card">
+    <div class="room-code-display">
+      <span class="label">Room Code</span>
+      <span class="code">{{ gameState.roomCode() }}</span>
+    </div>
+
+    <div class="player-section">
+      <h2 class="section-title">
+        @if (gameState.isHost()) {
+          Players
+        } @else {
+          Waiting for host...
+        }
+      </h2>
+      <jc-player-list
+        [players]="gameState.players()"
+        [showScores]="false"
+      />
+    </div>
+
+    @if (gameState.isHost()) {
+      <button
+        mat-flat-button
+        class="start-btn"
+        (click)="startGame()"
+        [disabled]="!gameState.canStartGame()"
+      >
+        Start Game
+      </button>
+    }
+
+    <button
+      mat-stroked-button
+      class="leave-btn"
+      (click)="leaveRoom()"
+    >
+      Leave Room
+    </button>
+  </div>
+</div>
