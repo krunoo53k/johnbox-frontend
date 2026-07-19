@@ -20,7 +20,6 @@ export interface ScoreEntryWithDelta extends ScoreEntry {
 export class ScoreDisplayComponent {
   scores = input.required<FinalScore[]>();
   showRank = input(true);
-  playerNameMap = input<Map<string, string> | null>(null);
   showPreviousScore = input(false);
   roundPointsMap = input<Record<string, number> | null>(null);
 

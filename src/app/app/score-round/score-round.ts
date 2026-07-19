@@ -88,7 +88,7 @@ export class ScoreRoundComponent implements OnInit {
   }
 
   nextRound(): void {
-    if (this.isAdvancing || this.gameState.isHost()) {
+    if (this.gameState.isHost() && !this.isAdvancing) {
       this.stopTimer();
       this.advanceRound();
     }
