@@ -16,7 +16,7 @@
       @switch (gameState.roundSubPhase()) {
         @case ('Submitting') {
           <h2 class="prompt">{{ gameState.currentPrompt() }}</h2>
-          <span class="category">{{ gameState.currentCategory() }}</span>
+          <span class="blank">{{ gameState.currentCategory() }}</span>
         }
         @case ('Voting') {
           <h2 class="phase-title">Vote on an answer</h2>

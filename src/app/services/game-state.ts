@@ -203,9 +203,9 @@ export class GameStateService {
   }
 
   onRoundStarted(data: RoundData): void {
-    this.currentRound.set(data.roundNumber);
+    this.currentRound.set(data.round);
     this.currentPrompt.set(data.prompt);
-    this.currentCategory.set(data.promptCategory);
+    this.currentCategory.set(data.blank);
     this.roundSubPhase.set('Submitting');
     this.answers.set([]);
     this.players.update(players =>
@@ -213,11 +213,11 @@ export class GameStateService {
     );
   }
 
-  onVotingStarted(data: { answers: { answerId: string; text: string }[]; roundNumber: number }): void {
+  onVotingStarted(data: { answers: { Id: string; Text: string }[]; prompt: string; blank: string }): void {
     this.roundSubPhase.set('Voting');
     this.answers.set(data.answers.map(a => ({
-      answerId: a.answerId,
-      text: a.text,
+      answerId: a.Id,
+      text: a.Text,
       playerId: ''
     })));
   }

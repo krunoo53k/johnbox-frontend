@@ -119,7 +119,7 @@ export class HubService implements OnDestroy {
       }
     });
 
-    conn.on('votingStarted', (data: { answers: { answerId: string; text: string }[]; roundNumber: number }) => {
+    conn.on('votingStarted', (data: { answers: { Id: string; Text: string }[]; prompt: string; blank: string }) => {
       try {
         this.gameState.onVotingStarted(data);
       } catch (e) {

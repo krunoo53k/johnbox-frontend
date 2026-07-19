@@ -15,9 +15,9 @@ export interface Player {
 }
 
 export interface RoundData {
-  roundNumber: number;
+  round: number;
   prompt: string;
-  promptCategory: string;
+  blank: string;
 }
 
 export interface VotingAnswer {
