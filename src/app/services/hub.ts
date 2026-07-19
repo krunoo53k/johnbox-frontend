@@ -55,7 +55,7 @@ export class HubService implements OnDestroy {
       const playerName = this.gameState.playerName();
       if (roomCode && playerId && playerName) {
         if (this.gameState.isHost()) {
-          this.registerAsHost(roomCode, playerId);
+          this.registerAsHost(roomCode);
         } else {
           this.joinRoom(roomCode, playerName, playerId);
         }
@@ -169,14 +169,12 @@ export class HubService implements OnDestroy {
     }
   }
 
-  async registerAsHost(code: string, playerId?: string): Promise<void> {
+  async registerAsHost(code: string): Promise<void> {
     await this.connection.invoke('registerAsHost', code);
-    this.gameState.setHost(true);
   }
 
   async joinRoom(code: string, playerName: string, existingPlayerId?: string): Promise<void> {
     await this.connection.invoke('joinRoom', code, playerName, existingPlayerId ?? null);
-    this.gameState.setHost(false);
   }
 
   async startGame(code: string): Promise<void> {
