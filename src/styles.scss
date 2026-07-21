@@ -1,4 +1,5 @@
 @use '@angular/material' as mat;
+@use 'sass:map';
 
 // Custom primary palette generated from #bb86fc
 $jc-primary: (
@@ -15,6 +16,8 @@ $jc-primary: (
   95: #f6edff,
   99: #fffbfe,
   100: #ffffff,
+  neutral: map.get(mat.$violet-palette, neutral),
+  neutral-variant: map.get(mat.$violet-palette, neutral-variant),
 );
 
 @include mat.theme((
@@ -34,35 +37,35 @@ $jc-primary: (
 
 // ── Alias layer ──────────────────────────────────────────
 // Maps existing component SCSS variable names to M3 tokens.
-// New components should use --md-s-* names directly.
+// New components should use --mat-sys-* names directly.
 // Migrate aliases gradually, then delete this block.
 :root {
   color-scheme: dark;
 
   // Primary
-  --primary-color: var(--md-s-color-primary);
-  --primary-color-200: var(--md-s-color-primary-container);
-  --primary-color-900: var(--md-s-color-primary-container);
+  --primary-color: var(--mat-sys-primary);
+  --primary-color-200: var(--mat-sys-primary-container);
+  --primary-color-900: var(--mat-sys-primary-container);
 
   // Surfaces
-  --surface-950: var(--md-s-color-surface);
-  --surface-900: var(--md-s-color-surface-container-low);
-  --surface-800: var(--md-s-color-surface-container);
-  --surface-750: var(--md-s-color-surface-container-high);
-  --surface-700: var(--md-s-color-surface-container-highest);
-  --surface-600: var(--md-s-color-surface-container-highest);
+  --surface-950: var(--mat-sys-surface);
+  --surface-900: var(--mat-sys-surface-container-low);
+  --surface-800: var(--mat-sys-surface-container);
+  --surface-750: var(--mat-sys-surface-container-high);
+  --surface-700: var(--mat-sys-surface-container-highest);
+  --surface-600: var(--mat-sys-surface-container-highest);
 
   // Text
-  --text-0: var(--md-s-color-on-surface);
-  --text-500: var(--md-s-color-on-surface-variant);
+  --text-0: var(--mat-sys-on-surface);
+  --text-500: var(--mat-sys-on-surface-variant);
 
   // On-color (text/icon on a colored fill)
-  --on-primary-color: var(--md-s-color-on-primary);
+  --on-primary-color: var(--mat-sys-on-primary);
 
   // Semantic
-  --error-color: var(--md-s-color-error);
+  --error-color: var(--mat-sys-error);
   --success-color: #4ade80; // No M3 success token — custom
-  --outline-color: var(--md-s-color-outline-variant);
+  --outline-color: var(--mat-sys-outline-variant);
 }
 
 * {
