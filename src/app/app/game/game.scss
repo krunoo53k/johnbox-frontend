@@ -45,7 +45,7 @@
 .prompt {
   font-size: 1.5rem;
   font-weight: 700;
-  color: #fff;
+  color: var(--text-0);
   margin-bottom: 0.25rem;
 }
 
@@ -58,7 +58,7 @@
 .phase-title {
   font-size: 1.25rem;
   font-weight: 600;
-  color: #fff;
+  color: var(--text-0);
 }
 
 .submitter-count {
@@ -106,7 +106,7 @@
 }
 
 .result-text {
-  color: #fff;
+  color: var(--text-0);
   font-weight: 500;
 }
 
@@ -124,7 +124,7 @@
 
 .result-badge.real {
   background: var(--primary-color);
-  color: #000;
+  color: var(--on-primary-color);
   align-self: flex-start;
 }
 

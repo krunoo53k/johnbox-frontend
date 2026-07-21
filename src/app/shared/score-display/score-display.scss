@@ -53,7 +53,7 @@
 .score-delta {
   font-weight: 700;
   font-size: 1rem;
-  color: #4ade80;
+  color: var(--success-color);
   min-width: 2.5ch;
   text-align: right;
   animation: popIn 0.3s ease-out forwards;

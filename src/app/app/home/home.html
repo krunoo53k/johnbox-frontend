@@ -18,7 +18,8 @@
     <div class="actions">
       <button
         mat-flat-button
-        class="action-btn create"
+        color="primary"
+        class="action-btn"
         (click)="createRoom()"
         [disabled]="creating"
       >
@@ -28,7 +29,8 @@
       <div class="join-section">
         <jc-room-code-input [(code)]="roomCode" [disabled]="joining" />
         <button
-          mat-flat-button
+          mat-stroked-button
+          color="primary"
           class="action-btn join"
           (click)="joinRoom()"
           [disabled]="joining || roomCode.length !== 4"

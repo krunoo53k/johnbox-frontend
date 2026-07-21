@@ -56,6 +56,10 @@ $jc-primary: (
   --text-0: var(--md-s-color-on-surface);
   --text-500: var(--md-s-color-on-surface-variant);
 
+  // On-color (text/icon on a colored fill)
+  --on-primary-color: var(--md-s-color-on-primary);
+  --on-error-color: var(--md-s-color-on-error);
+
   // Semantic
   --error-color: var(--md-s-color-error);
   --success-color: #4ade80; // No M3 success token — custom

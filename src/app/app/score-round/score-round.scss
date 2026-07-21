@@ -16,7 +16,7 @@
 .title {
   font-size: 2rem;
   font-weight: 800;
-  color: #fff;
+  color: var(--text-0);
   margin-bottom: 1rem;
 }
 
@@ -46,7 +46,7 @@
 }
 
 .section-title {
-  color: #fff;
+  color: var(--text-0);
   font-size: 1.1rem;
   font-weight: 600;
   margin-bottom: 0.75rem;
@@ -83,7 +83,7 @@
 }
 
 .answer-text {
-  color: #fff;
+  color: var(--text-0);
   font-weight: 500;
   font-size: 0.95rem;
 }
@@ -110,7 +110,7 @@
 
 .answer-badge.real {
   background: var(--primary-color);
-  color: #000;
+  color: var(--on-primary-color);
 }
 
 .next-round-btn {
