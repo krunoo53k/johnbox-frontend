@@ -58,7 +58,6 @@ $jc-primary: (
 
   // On-color (text/icon on a colored fill)
   --on-primary-color: var(--md-s-color-on-primary);
-  --on-error-color: var(--md-s-color-on-error);
 
   // Semantic
   --error-color: var(--md-s-color-error);
@@ -78,6 +77,6 @@ html, body {
 }
 
 body {
-  background-color: #121212;
+  background-color: var(--surface-950);
   color: #fff;
 }
