@@ -1,7 +1,7 @@
 <div
   class="vote-card"
   [class.selected]="isSelected()"
-  (click)="vote.emit(answer().answerId)"
+  (click)="vote.emit(answer().id)"
 >
   <span class="vote-card-text">{{ answer().text }}</span>
 </div>

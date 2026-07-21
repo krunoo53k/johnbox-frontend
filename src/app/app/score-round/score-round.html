@@ -27,7 +27,7 @@
       <div class="answers-section">
         <h2 class="section-title">Round Answers</h2>
         <div class="answers-list">
-          @for (answer of answers(); track answer.answerId) {
+          @for (answer of answers(); track answer.id) {
             <div class="answer-row" [class.real-answer]="answer.playerId === ''">
               <span class="answer-text">{{ answer.text }}</span>
               @if (answer.playerId !== '') {

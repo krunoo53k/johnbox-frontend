@@ -6,7 +6,6 @@ import { PlayerListComponent } from '../../shared/player-list/player-list';
 import { AnswerInputComponent } from '../../shared/answer-input/answer-input';
 import { VoteCardComponent } from '../../shared/vote-card/vote-card';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { ServerError } from '../../models/hub-types';
 
 @Component({
   selector: 'jc-game',
