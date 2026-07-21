@@ -8,12 +8,15 @@ import {
   AnswerEntry,
   ServerError,
   FinalScore,
-  LobbyStatePayload
+  BackendScore,
+  LobbyStatePayload,
+  YourAnswerIdPayload,
+  RoundResultsPayload
 } from '../models/hub-types';
 
 export interface RoundHistoryEntry {
   round: number;
-  scores: Record<string, number>;
+  scores: FinalScore[];
   answers: AnswerEntry[];
 }
 
@@ -30,16 +33,25 @@ export class GameStateService {
   readonly currentPrompt = signal<string | null>(null);
   readonly currentCategory = signal<string | null>(null);
   readonly answers = signal<AnswerEntry[]>([]);
-  readonly scores = signal<Record<string, number>>({});
+  readonly scores = signal<FinalScore[]>([]);
   readonly roundSubPhase = signal<RoundSubPhase>('Submitting');
 
   // Round results data for score page
   readonly currentRoundData = signal<RoundHistoryEntry | null>(null);
   readonly roundHistory = signal<RoundHistoryEntry[]>([]);
 
+  // Per-player answer ID tracking (for vote filtering)
+  readonly yourAnswerIds = signal<Record<number, string>>({});
+
   // Timer state
   readonly timerSecondsRemaining = signal(0);
   readonly timerTotalSeconds = signal(0);
+
+  // Derived: the current player's answer ID for the current round (or empty string)
+  readonly myAnswerId = computed(() => {
+    const round = this.currentRound();
+    return this.yourAnswerIds()[round] ?? '';
+  });
 
   // Connection state
   readonly isConnected = signal(false);
@@ -221,50 +233,66 @@ export class GameStateService {
   }
 
   onRoundStarted(data: RoundData): void {
+    const timerSeconds = data.timerTotalSeconds ?? 5;
     this.currentRound.set(data.round);
     this.currentPrompt.set(data.prompt);
     this.currentCategory.set(data.blank);
+    this.totalRounds.set(data.totalRounds);
+    this.timerTotalSeconds.set(timerSeconds);
+    this.timerSecondsRemaining.set(timerSeconds);
     this.roundSubPhase.set('Submitting');
     this.answers.set([]);
+    this.scores.set([]);
+    this.yourAnswerIds.set({});
     this.players.update(players =>
       players.map(p => ({ ...p, hasSubmitted: false, hasVoted: false }))
     );
   }
 
-  onVotingStarted(data: { answers: { id: string; text: string; authorId: string | null }[]; prompt: string; blank: string }): void {
+  onVotingStarted(data: { answers: AnswerEntry[]; prompt: string; blank: string }): void {
     this.roundSubPhase.set('Voting');
-    this.answers.set(data.answers.map(a => ({
-      answerId: a.id,
-      text: a.text,
-      playerId: a.authorId ?? '',
-      authorId: a.authorId
-    })));
+    this.answers.set(data.answers);
   }
 
-  onRoundResults(data: {
-    answers: AnswerEntry[];
-    scores: Record<string, number>;
-    roundNumber: number;
-  }): void {
+  onRoundResults(data: RoundResultsPayload): void {
     this.roundSubPhase.set('Scoring');
     this.answers.set(data.answers);
-    this.scores.set(data.scores);
 
+    const normalizedScores: FinalScore[] = data.scores.map(s => ({
+      playerId: s.id,
+      name: s.displayName,
+      score: s.score
+    }));
+    this.scores.set(normalizedScores);
+
+    // Update player names and scores from backend cumulative totals
+    this.players.update(players =>
+      players.map(p => {
+        const roundScore = normalizedScores.find(s => s.playerId === p.id);
+        return {
+          ...p,
+          name: roundScore?.name ?? p.name,
+          score: roundScore?.score ?? p.score
+        };
+      })
+    );
+
+    // Store cumulative scores in history — deltas are a display concern
     const entry: RoundHistoryEntry = {
-      round: data.roundNumber,
-      scores: data.scores,
+      round: data.round,
+      scores: normalizedScores,
       answers: data.answers
     };
     this.currentRoundData.set(entry);
     this.roundHistory.update(h => [...h, entry]);
   }
 
-  onGameOver(data: { finalScores: FinalScore[]; totalRounds: number }): void {
+  onGameOver(data: { finalScores: BackendScore[]; totalRounds: number }): void {
     this.phase.set('GameOver');
     this.totalRounds.set(data.totalRounds);
     this.players.update(players =>
       players.map(p => {
-        const fs = data.finalScores.find(s => s.playerId === p.id);
+        const fs = data.finalScores.find(s => s.id === p.id);
         return fs ? { ...p, score: fs.score } : p;
       })
     );
@@ -275,23 +303,23 @@ export class GameStateService {
     this.timerTotalSeconds.set(data.totalSeconds);
   }
 
+  onYourAnswerId(data: YourAnswerIdPayload): void {
+    this.yourAnswerIds.update(ids => ({
+      ...ids,
+      [data.round]: data.answerId
+    }));
+  }
+
   resetRoundState(): void {
     this.currentPrompt.set(null);
     this.currentCategory.set(null);
     this.answers.set([]);
-    this.scores.set({});
+    this.scores.set([]);
+    this.yourAnswerIds.set({});
     this.roundSubPhase.set('Submitting');
     this.timerSecondsRemaining.set(0);
     this.timerTotalSeconds.set(0);
     this.currentRoundData.set(null);
-  }
-
-  submitAnswer(text: string): void {
-    // Called by components — HubService handles the actual SignalR call
-  }
-
-  submitVote(answerId: string): void {
-    // Called by components — HubService handles the actual SignalR call
   }
 
   leaveRoom(): void {
@@ -302,9 +330,5 @@ export class GameStateService {
     this.isHost.set(false);
     this.players.set([]);
     this.resetRoundState();
-  }
-
-  startGame(): void {
-    // Called by components — HubService handles the actual SignalR call
   }
 }

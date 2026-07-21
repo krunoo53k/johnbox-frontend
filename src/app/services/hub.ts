@@ -7,9 +7,11 @@ import {
   ConnectionState,
   RoundData,
   ServerError,
-  FinalScore,
+  BackendScore,
   AnswerEntry,
-  LobbyStatePayload
+  LobbyStatePayload,
+  YourAnswerIdPayload,
+  RoundResultsPayload
 } from '../models/hub-types';
 
 @Injectable({ providedIn: 'root' })
@@ -25,6 +27,7 @@ export class HubService implements OnDestroy {
           skipNegotiation: true,
           transport: HttpTransportType.WebSockets
         })
+        .withStatefulReconnect()
         .withAutomaticReconnect({
           nextRetryDelayInMilliseconds: retryContext => {
             if (retryContext.previousRetryCount === 0) return 2000;
@@ -127,11 +130,7 @@ export class HubService implements OnDestroy {
       }
     });
 
-    conn.on('roundResults', (data: {
-      answers: AnswerEntry[];
-      scores: Record<string, number>;
-      roundNumber: number;
-    }) => {
+    conn.on('roundResults', (data: RoundResultsPayload) => {
       try {
         this.gameState.onRoundResults(data);
       } catch (e) {
@@ -139,7 +138,15 @@ export class HubService implements OnDestroy {
       }
     });
 
-    conn.on('gameOver', (data: { finalScores: FinalScore[]; totalRounds: number }) => {
+    conn.on('yourAnswerId', (data: YourAnswerIdPayload) => {
+      try {
+        this.gameState.onYourAnswerId(data);
+      } catch (e) {
+        console.error('Error handling yourAnswerId:', e);
+      }
+    });
+
+    conn.on('gameOver', (data: { finalScores: BackendScore[]; totalRounds: number }) => {
       try {
         this.gameState.onGameOver(data);
       } catch (e) {
