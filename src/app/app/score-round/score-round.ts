@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, computed, effect, runInInjectionContext, Injector } from '@angular/core';
+import { Component, inject, OnInit, computed, effect, signal, runInInjectionContext, Injector } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { HubService } from '../../services/hub';
 import { GameStateService } from '../../services/game-state';
@@ -19,7 +19,8 @@ export class ScoreRoundComponent implements OnInit {
   protected readonly gameState = inject(GameStateService);
   private readonly injector = inject(Injector);
 
-  timerSeconds = 5;
+  private readonly SCORING_DISPLAY_SECONDS = 5;
+  timerSeconds = signal(this.SCORING_DISPLAY_SECONDS);
   private timerInterval: ReturnType<typeof setInterval> | null = null;
   isAdvancing = false;
 
@@ -57,7 +58,7 @@ export class ScoreRoundComponent implements OnInit {
   playerNameMap = computed(() => this.gameState.currentPlayerNameMap());
 
   timerProgress = computed(() => {
-    return (this.timerSeconds / 5) * 100;
+    return (this.timerSeconds() / this.SCORING_DISPLAY_SECONDS) * 100;
   });
 
   ngOnInit(): void {
@@ -81,13 +82,19 @@ export class ScoreRoundComponent implements OnInit {
   }
 
   startTimer(): void {
-    this.timerSeconds = 5;
+    this.timerSeconds.set(this.SCORING_DISPLAY_SECONDS);
     this.isAdvancing = false;
+    this.stopTimer();
     this.timerInterval = setInterval(() => {
-      this.timerSeconds--;
-      if (this.timerSeconds <= 0) {
+      const current = this.timerSeconds();
+      if (current <= 1) {
+        this.timerSeconds.set(0);
         this.stopTimer();
-        this.advanceRound();
+        if (this.gameState.isHost()) {
+          this.advanceRound();
+        }
+      } else {
+        this.timerSeconds.set(current - 1);
       }
     }, 1000);
   }
