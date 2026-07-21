@@ -46,7 +46,7 @@
     @if (gameState.roundSubPhase() === 'Voting') {
       <div class="vote-grid">
         @for (answer of gameState.answers(); track answer.id) {
-          @if (answer.authorId !== gameState.currentPlayer()?.id) {
+          @if (answer.id !== gameState.myAnswerId()) {
             <jc-vote-card
               [answer]="answer"
               [isSelected]="selectedVote === answer.id"
