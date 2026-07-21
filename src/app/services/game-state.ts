@@ -6,6 +6,7 @@ import {
   Player,
   RoundData,
   AnswerEntry,
+  VotingAnswer,
   ServerError,
   FinalScore,
   BackendScore,
@@ -249,9 +250,14 @@ export class GameStateService {
     );
   }
 
-  onVotingStarted(data: { answers: AnswerEntry[]; prompt: string; blank: string }): void {
+  onVotingStarted(data: { answers: VotingAnswer[]; prompt: string; blank: string }): void {
     this.roundSubPhase.set('Voting');
-    this.answers.set(data.answers);
+    this.answers.set(data.answers.map(a => ({
+      id: a.id,
+      text: a.text,
+      playerId: a.authorId ?? '',
+      authorId: a.authorId
+    })));
   }
 
   onRoundResults(data: RoundResultsPayload): void {

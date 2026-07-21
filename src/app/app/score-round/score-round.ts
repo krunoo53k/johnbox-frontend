@@ -35,7 +35,19 @@ export class ScoreRoundComponent implements OnInit {
   });
 
   roundPoints = computed<Record<string, number> | null>(() => {
-    return this.gameState.currentRoundData()?.scores ?? null;
+    const history = this.gameState.roundHistory();
+    const current = this.gameState.currentRoundData();
+    if (!current) return null;
+
+    const points: Record<string, number> = {};
+    const prevRound = history.find(h => h.round === current.round - 1);
+
+    for (const score of current.scores) {
+      const prevScore = prevRound?.scores.find(s => s.playerId === score.playerId)?.score ?? 0;
+      points[score.playerId] = score.score - prevScore;
+    }
+
+    return points;
   });
 
   answers = computed(() => {
