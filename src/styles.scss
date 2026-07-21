@@ -1,8 +1,66 @@
-/* Angular Material prebuilt dark theme */
 @use '@angular/material' as mat;
 
-/* Use the indigo-pink prebuilt theme (Material 3) */
-@use '@angular/material/prebuilt-themes/indigo-pink.css';
+// Custom primary palette generated from #bb86fc
+$jc-primary: (
+  0: #000000,
+  10: #21005d,
+  20: #381e72,
+  30: #4f378b,
+  40: #6750a4,
+  50: #7f67be,
+  60: #9a82db,
+  70: #b69df8,
+  80: #bb86fc,
+  90: #eaddff,
+  95: #f6edff,
+  99: #fffbfe,
+  100: #ffffff,
+);
+
+@include mat.theme((
+  color: (
+    theme-type: dark,
+    primary: $jc-primary,
+    secondary: mat.$violet-palette,
+    tertiary: mat.$orange-palette,
+  ),
+  typography: (
+    plain-family: 'Inter',
+  ),
+  density: (
+    scale: 0,
+  ),
+));
+
+// ── Alias layer ──────────────────────────────────────────
+// Maps existing component SCSS variable names to M3 tokens.
+// New components should use --md-s-* names directly.
+// Migrate aliases gradually, then delete this block.
+:root {
+  color-scheme: dark;
+
+  // Primary
+  --primary-color: var(--md-s-color-primary);
+  --primary-color-200: var(--md-s-color-primary-container);
+  --primary-color-900: var(--md-s-color-primary-container);
+
+  // Surfaces
+  --surface-950: var(--md-s-color-surface);
+  --surface-900: var(--md-s-color-surface-container-low);
+  --surface-800: var(--md-s-color-surface-container);
+  --surface-750: var(--md-s-color-surface-container-high);
+  --surface-700: var(--md-s-color-surface-container-highest);
+  --surface-600: var(--md-s-color-surface-container-highest);
+
+  // Text
+  --text-0: var(--md-s-color-on-surface);
+  --text-500: var(--md-s-color-on-surface-variant);
+
+  // Semantic
+  --error-color: var(--md-s-color-error);
+  --success-color: #4ade80; // No M3 success token — custom
+  --outline-color: var(--md-s-color-outline-variant);
+}
 
 * {
   margin: 0;

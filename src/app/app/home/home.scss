@@ -3,7 +3,7 @@
   justify-content: center;
   align-items: center;
   min-height: 100vh;
-  background: #121212;
+  background: var(--surface-950);
   padding: 1rem;
 }
 
@@ -42,7 +42,7 @@
 }
 
 .name-input:focus {
-  border-color: #bb86fc;
+  border-color: var(--primary-color);
 }
 
 .name-input::placeholder {
@@ -62,7 +62,7 @@
 }
 
 .action-btn.create {
-  background: #bb86fc;
+  background: var(--primary-color);
   color: #000;
 }
 
@@ -76,6 +76,6 @@
 .error-msg {
   margin-top: 1rem;
   width: 100%;
-  color: #cf6679;
+  color: var(--error-color);
   font-size: 0.875rem;
 }
