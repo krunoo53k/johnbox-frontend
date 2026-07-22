@@ -42,18 +42,14 @@ export class LobbyComponent implements OnInit {
     } else {
       // --- Player path ---
       const playerName = this.gameState.playerName();
-      const cachedPlayerId = localStorage.getItem(`room_${code}_playerId`) || undefined;
 
       this.gameState.setPendingIdentity(playerName, false);
-      if (cachedPlayerId) {
-        this.gameState.setPlayerInfo(cachedPlayerId, playerName);
-      }
 
       if (this.hubService.connection.state === HubConnectionState.Connected) {
-        this.hubService.joinRoom(code, playerName, cachedPlayerId);
+        this.hubService.joinRoom(code, playerName);
       } else {
         this.hubService.startConnection().then(() =>
-          this.hubService.joinRoom(code, playerName, cachedPlayerId)
+          this.hubService.joinRoom(code, playerName)
         );
       }
     }

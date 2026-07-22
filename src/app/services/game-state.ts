@@ -228,8 +228,6 @@ export class GameStateService {
               playerId: selfPlayer.id,
               name: pendingName
             }));
-          } else {
-            localStorage.setItem(`room_${code}_playerId`, selfPlayer.id);
           }
 
           this.clearPendingIdentity();
