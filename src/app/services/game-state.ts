@@ -92,6 +92,16 @@ export class GameStateService {
     return false;
   });
 
+  readonly playerHasVoted = computed(() => {
+    const id = this.playerId();
+    return this.players().find(p => p.id === id)?.hasVoted ?? false;
+  });
+
+  readonly playerHasSubmitted = computed(() => {
+    const id = this.playerId();
+    return this.players().find(p => p.id === id)?.hasSubmitted ?? false;
+  });
+
   readonly currentPlayer = computed(() => {
     const id = this.playerId();
     return this.players().find(p => p.id === id) ?? null;

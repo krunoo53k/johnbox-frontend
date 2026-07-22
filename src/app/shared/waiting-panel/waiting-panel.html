@@ -1,0 +1,31 @@
+<div class="waiting-panel" role="status" aria-live="polite">
+  <mat-progress-spinner
+    mode="indeterminate"
+    diameter="48"
+    aria-label="Waiting for other players"
+  ></mat-progress-spinner>
+
+  <h2 class="waiting-heading">{{ heading() }}</h2>
+  <p class="waiting-message">{{ message() }}</p>
+  <p class="waiting-count">{{ doneCount() }} / {{ players().length }} done</p>
+
+  <ul class="waiting-list" aria-label="Player status">
+    @for (p of players(); track p.name) {
+      <li class="waiting-player" [class.done]="p.done">
+        <span class="waiting-mark" aria-hidden="true">
+          @if (p.done) { ✓ } @else { … }
+        </span>
+        <span class="waiting-name">{{ p.name }}</span>
+        @if (p.done) {
+          <span class="sr-only">submitted</span>
+        } @else {
+          <span class="sr-only">waiting</span>
+        }
+      </li>
+    }
+  </ul>
+
+  @if (secondsLeft() !== null) {
+    <p class="waiting-time">{{ secondsLeft() }}s left</p>
+  }
+</div>

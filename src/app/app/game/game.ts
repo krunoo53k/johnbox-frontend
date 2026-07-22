@@ -1,16 +1,17 @@
-import { Component, inject, OnInit, effect, runInInjectionContext, Injector } from '@angular/core';
+import { Component, inject, OnInit, effect, runInInjectionContext, Injector, signal, computed } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { HubService } from '../../services/hub';
 import { GameStateService } from '../../services/game-state';
 import { PlayerListComponent } from '../../shared/player-list/player-list';
 import { AnswerInputComponent } from '../../shared/answer-input/answer-input';
 import { VoteCardComponent } from '../../shared/vote-card/vote-card';
+import { WaitingPanelComponent } from '../../shared/waiting-panel/waiting-panel';
 import { MatSnackBar } from '@angular/material/snack-bar';
 
 @Component({
   selector: 'jc-game',
   standalone: true,
-  imports: [PlayerListComponent, AnswerInputComponent, VoteCardComponent],
+  imports: [PlayerListComponent, AnswerInputComponent, VoteCardComponent, WaitingPanelComponent],
   templateUrl: './game.html',
   styleUrls: ['./game.scss']
 })
@@ -22,10 +23,19 @@ export class GameComponent implements OnInit {
   private readonly snackBar = inject(MatSnackBar);
 
   answerText = '';
-  selectedVote = '';
-  private voteSelection = '';
   private playerNameMap = new Map<string, string>();
   private readonly _injector = inject(Injector);
+
+  private voteInFlight = signal(false);
+  private answerInFlight = signal(false);
+
+  answerWaitPlayers = computed(() =>
+    this.gameState.players().map(p => ({ name: p.name, done: p.hasSubmitted }))
+  );
+
+  voteWaitPlayers = computed(() =>
+    this.gameState.players().map(p => ({ name: p.name, done: p.hasVoted }))
+  );
 
   ngOnInit(): void {
     const code = this.route.snapshot.params['code'];
@@ -43,10 +53,6 @@ export class GameComponent implements OnInit {
         }
         if (error?.code === 'InvalidVote') {
           this.snackBar.open("You can't vote for your own answer!", undefined, { duration: 3000, panelClass: 'jc-error-snackbar' });
-          if (this.voteSelection) {
-            this.selectedVote = this.voteSelection;
-            this.voteSelection = '';
-          }
           this.gameState.clearError();
         }
       });
@@ -76,24 +82,21 @@ export class GameComponent implements OnInit {
   }
 
   submitAnswer(): void {
+    if (this.gameState.playerHasSubmitted() || this.answerInFlight()) return;
     if (!this.answerText.trim()) return;
     const code = this.gameState.roomCode();
     if (!code) return;
+    this.answerInFlight.set(true);
     this.hubService.submitInput(code, this.answerText.trim());
     this.answerText = '';
   }
 
-  selectVote(answerId: string): void {
-    this.selectedVote = answerId;
-  }
-
-  submitVote(): void {
-    if (!this.selectedVote) return;
+  onVote(answerId: string): void {
+    if (this.gameState.playerHasVoted() || this.voteInFlight()) return;
     const code = this.gameState.roomCode();
     if (!code) return;
-    this.voteSelection = this.selectedVote;
-    this.selectedVote = '';
-    this.hubService.submitVote(code, this.voteSelection);
+    this.voteInFlight.set(true);
+    this.hubService.submitVote(code, answerId);
   }
 
   leaveRoom(): void {

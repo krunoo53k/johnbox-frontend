@@ -33,36 +33,41 @@
 
     <!-- Submitting phase -->
     @if (gameState.roundSubPhase() === 'Submitting') {
-      <jc-answer-input
-        [disabled]="gameState.currentPlayer()?.hasSubmitted ?? false"
-        [text]="answerText"
-        (textChange)="answerText = $event"
-        (submit)="submitAnswer()"
-        class="answer-section"
-      />
+      @if (!gameState.playerHasSubmitted()) {
+        <jc-answer-input
+          [disabled]="gameState.currentPlayer()?.hasSubmitted ?? false"
+          [text]="answerText"
+          (textChange)="answerText = $event"
+          (submit)="submitAnswer()"
+          class="answer-section"
+        />
+      } @else {
+        <jc-waiting-panel
+          heading="Answer submitted!"
+          [players]="answerWaitPlayers()"
+        />
+      }
     }
 
     <!-- Voting phase -->
     @if (gameState.roundSubPhase() === 'Voting') {
-      <div class="vote-grid">
-        @for (answer of gameState.answers(); track answer.id) {
-          @if (answer.id !== gameState.myAnswerId()) {
-            <jc-vote-card
-              [answer]="answer"
-              [isSelected]="selectedVote === answer.id"
-              (vote)="selectVote($event)"
-            />
+      @if (!gameState.playerHasVoted()) {
+        <div class="vote-grid">
+          @for (answer of gameState.answers(); track answer.id) {
+            @if (answer.id !== gameState.myAnswerId()) {
+              <jc-vote-card
+                [answer]="answer"
+                (vote)="onVote($event)"
+              />
+            }
           }
-        }
-      </div>
-      <button
-        mat-flat-button
-        class="vote-submit-btn"
-        (click)="submitVote()"
-        [disabled]="!selectedVote"
-      >
-        Submit Vote
-      </button>
+        </div>
+      } @else {
+        <jc-waiting-panel
+          heading="Vote submitted!"
+          [players]="voteWaitPlayers()"
+        />
+      }
     }
 
     <!-- Host view: player list with scores -->

@@ -10,6 +10,5 @@ import { AnswerEntry } from '../../models/hub-types';
 })
 export class VoteCardComponent {
   answer = input.required<AnswerEntry>();
-  isSelected = input(false);
   vote = output<string>();
 }
