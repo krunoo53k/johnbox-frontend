@@ -334,6 +334,8 @@ export class GameStateService {
     this.timerSecondsRemaining.set(0);
     this.timerTotalSeconds.set(0);
     this.currentRoundData.set(null);
+    this.roundHistory.set([]);
+    this.currentRound.set(0);
   }
 
   leaveRoom(): void {

@@ -214,6 +214,10 @@ export class HubService implements OnDestroy {
     await this.connection.invoke('AdvanceRound', code);
   }
 
+  async restartGame(code: string): Promise<void> {
+    await this.connection.invoke('restartGame', code);
+  }
+
   async leaveRoom(code: string): Promise<void> {
     try {
       await this.connection.invoke('leaveRoom', code);

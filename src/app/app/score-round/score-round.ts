@@ -76,11 +76,18 @@ export class ScoreRoundComponent implements OnInit {
     runInInjectionContext(this.injector, () => {
       effect(() => {
         const phase = this.gameState.phase();
-        if (phase === 'InRound' || phase === 'GameOver') {
+        if (phase === 'InRound') {
           this.stopTimer();
           const roomCode = this.gameState.roomCode();
           if (roomCode) {
             this.router.navigate([this.gameState.isHost() ? '/host/game' : '/game', roomCode]);
+          }
+        }
+        if (phase === 'GameOver') {
+          this.stopTimer();
+          const roomCode = this.gameState.roomCode();
+          if (roomCode) {
+            this.router.navigate(['/game-over', roomCode]);
           }
         }
       });

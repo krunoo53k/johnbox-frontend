@@ -31,10 +31,17 @@ export class GameOverComponent implements OnInit {
     const code = this.route.snapshot.params['code'];
     this.gameState.setRoomCode(code);
 
+    // Navigate to lobby when phase transitions to Lobby (after restart)
     // Navigate to game when phase transitions away from GameOver (e.g. after Play Again)
     runInInjectionContext(this.injector, () => {
       effect(() => {
         const phase = this.gameState.phase();
+        if (phase === 'Lobby') {
+          const code = this.gameState.roomCode();
+          if (code) {
+            this.router.navigate([this.gameState.isHost() ? '/host/lobby' : '/lobby', code]);
+          }
+        }
         if (phase === 'InRound') {
           const code = this.gameState.roomCode();
           if (code) {
@@ -48,8 +55,7 @@ export class GameOverComponent implements OnInit {
   playAgain(): void {
     const code = this.gameState.roomCode();
     if (!code) return;
-    this.gameState.resetRoundState();
-    this.hubService.startGame(code);
+    this.hubService.restartGame(code);
   }
 
   leaveRoom(): void {

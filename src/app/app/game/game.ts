@@ -61,6 +61,12 @@ export class GameComponent implements OnInit {
             this.router.navigate([this.gameState.isHost() ? '/host/score' : '/score', code]);
           }
         }
+        if (phase === 'GameOver') {
+          const code = this.gameState.roomCode();
+          if (code) {
+            this.router.navigate(['/game-over', code]);
+          }
+        }
       });
     });
   }
