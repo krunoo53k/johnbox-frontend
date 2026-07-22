@@ -20,8 +20,14 @@ export class ScoreRoundComponent implements OnInit {
   private readonly injector = inject(Injector);
 
   private readonly SCORING_DISPLAY_SECONDS = 5;
+  private readonly TICK_MS = 1000;
+  // Must equal the .timer-fill CSS transition duration, so the final
+  // 20% -> 0% slide finishes before we advance.
+  private readonly ADVANCE_DELAY_MS = 1000;
+
   timerSeconds = signal(this.SCORING_DISPLAY_SECONDS);
   private timerInterval: ReturnType<typeof setInterval> | null = null;
+  private advanceTimeout: ReturnType<typeof setTimeout> | null = null;
   isAdvancing = false;
 
   roundNumber = computed(() => this.gameState.currentRoundData()?.round ?? this.gameState.currentRound());
@@ -91,18 +97,28 @@ export class ScoreRoundComponent implements OnInit {
         this.timerSeconds.set(0);
         this.stopTimer();
         if (this.gameState.isHost()) {
-          this.advanceRound();
+          // Let the final width transition finish before advancing.
+          this.advanceTimeout = setTimeout(() => {
+            this.advanceTimeout = null;
+            this.advanceRound();
+          }, this.ADVANCE_DELAY_MS);
         }
+        // Non-host: bar rests at 0; the phase effect navigates us
+        // away once the host's advance changes the phase.
       } else {
         this.timerSeconds.set(current - 1);
       }
-    }, 1000);
+    }, this.TICK_MS);
   }
 
   stopTimer(): void {
     if (this.timerInterval) {
       clearInterval(this.timerInterval);
       this.timerInterval = null;
+    }
+    if (this.advanceTimeout) {
+      clearTimeout(this.advanceTimeout);
+      this.advanceTimeout = null;
     }
   }
 
