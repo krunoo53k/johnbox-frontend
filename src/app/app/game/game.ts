@@ -87,6 +87,7 @@ export class GameComponent implements OnInit {
     const code = this.gameState.roomCode();
     if (!code) return;
     this.answerInFlight.set(true);
+    this.gameState.markSelfSubmitted();
     this.hubService.submitInput(code, this.answerText.trim());
     this.answerText = '';
   }
@@ -96,6 +97,7 @@ export class GameComponent implements OnInit {
     const code = this.gameState.roomCode();
     if (!code) return;
     this.voteInFlight.set(true);
+    this.gameState.markSelfVoted();
     this.hubService.submitVote(code, answerId);
   }
 

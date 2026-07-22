@@ -102,6 +102,24 @@ export class GameStateService {
     return this.players().find(p => p.id === id)?.hasSubmitted ?? false;
   });
 
+  /** Optimistic: mark the local player as having voted (instant UI). */
+  markSelfVoted(): void {
+    const id = this.playerId();
+    if (!id) return;
+    this.players.update(players =>
+      players.map(p => (p.id === id ? { ...p, hasVoted: true } : p))
+    );
+  }
+
+  /** Optimistic: mark the local player as having submitted (instant UI). */
+  markSelfSubmitted(): void {
+    const id = this.playerId();
+    if (!id) return;
+    this.players.update(players =>
+      players.map(p => (p.id === id ? { ...p, hasSubmitted: true } : p))
+    );
+  }
+
   readonly currentPlayer = computed(() => {
     const id = this.playerId();
     return this.players().find(p => p.id === id) ?? null;
