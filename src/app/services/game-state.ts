@@ -262,7 +262,13 @@ export class GameStateService {
 
   onRoundResults(data: RoundResultsPayload): void {
     this.roundSubPhase.set('Scoring');
-    this.answers.set(data.answers);
+    const roundAnswers = data.answers as Array<{ id: string; text: string; isReal?: boolean; authorId: string | null }>;
+    this.answers.set(roundAnswers.map(a => ({
+      id: a.id,
+      text: a.text,
+      playerId: a.isReal ? '' : (a.authorId ?? ''),
+      authorId: a.isReal ? null : (a.authorId ?? null)
+    })));
 
     const normalizedScores: FinalScore[] = data.scores.map(s => ({
       playerId: s.id,
