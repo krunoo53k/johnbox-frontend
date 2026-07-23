@@ -4,16 +4,23 @@ import {
   RoundSubPhase,
   ConnectionState,
   Player,
-  RoundData,
   AnswerEntry,
-  VotingAnswer,
   ServerError,
-  FinalScore,
-  BackendScore,
-  LobbyStatePayload,
-  YourAnswerIdPayload,
-  RoundResultsPayload
+  FinalScore
 } from '../models/hub-types';
+import {
+  PlayerJoined,
+  PlayerLeft,
+  PhaseChanged,
+  LobbyState,
+  RoundStarted,
+  VotingStarted,
+  RoundResults,
+  GameOver,
+  YourAnswerId,
+  PlayerConnectionChanged,
+  TimerTick
+} from './hub-contract';
 
 export interface RoundHistoryEntry {
   round: number;
@@ -173,7 +180,7 @@ export class GameStateService {
     this.error.set(null);
   }
 
-  onPlayerJoined(data: { playerId: string; name: string }): void {
+  onPlayerJoined(data: PlayerJoined): void {
     this.players.update(players => {
       const existing = players.findIndex(p => p.id === data.playerId);
       if (existing >= 0) {
@@ -197,26 +204,16 @@ export class GameStateService {
     });
   }
 
-  onLobbyState(data: LobbyStatePayload): void {
+  onLobbyState(data: LobbyState): void {
     this.phase.set(data.phase);
 
     this.players.update(players => {
-      const serverPlayers = data.players.map(p => ({
-        id: p.playerId,
-        name: p.name,
-        isHost: p.isHost,
-        score: p.score,
-        state: p.state as ConnectionState,
-        hasSubmitted: false,
-        hasVoted: false
-      }));
-
       // Identity resolution: capture server-assigned playerId
       if (!this.playerId()) {
         const pendingName = this.pendingName();
         const pendingIsHost = this.pendingIsHost();
 
-        const selfPlayer = serverPlayers.find(p => p.name === pendingName);
+        const selfPlayer = data.players.find(p => p.name === pendingName);
 
         if (selfPlayer) {
           this.playerId.set(selfPlayer.id);
@@ -234,17 +231,17 @@ export class GameStateService {
         }
       }
 
-      return serverPlayers;
+      return data.players;
     });
   }
 
-  onPlayerLeft(data: { playerId: string }): void {
+  onPlayerLeft(data: PlayerLeft): void {
     this.players.update(players =>
       players.filter(p => p.id !== data.playerId)
     );
   }
 
-  onPlayerConnectionChanged(data: { playerId: string; state: ConnectionState }): void {
+  onPlayerConnectionChanged(data: PlayerConnectionChanged): void {
     this.players.update(players =>
       players.map(p =>
         p.id === data.playerId ? { ...p, state: data.state } : p
@@ -252,21 +249,20 @@ export class GameStateService {
     );
   }
 
-  onPhaseChanged(data: { phase: RoomPhase }): void {
+  onPhaseChanged(data: PhaseChanged): void {
     this.phase.set(data.phase);
     if (data.phase === 'Lobby') {
       this.resetRoundState();
     }
   }
 
-  onRoundStarted(data: RoundData): void {
-    const timerSeconds = data.timerTotalSeconds ?? 5;
+  onRoundStarted(data: RoundStarted): void {
     this.currentRound.set(data.round);
     this.currentPrompt.set(data.prompt);
     this.currentCategory.set(data.blank);
     this.totalRounds.set(data.totalRounds);
-    this.timerTotalSeconds.set(timerSeconds);
-    this.timerSecondsRemaining.set(timerSeconds);
+    this.timerTotalSeconds.set(5);
+    this.timerSecondsRemaining.set(5);
     this.roundSubPhase.set('Submitting');
     this.answers.set([]);
     this.scores.set([]);
@@ -276,39 +272,20 @@ export class GameStateService {
     );
   }
 
-  onVotingStarted(data: { answers: VotingAnswer[]; prompt: string; blank: string }): void {
+  onVotingStarted(data: VotingStarted): void {
     this.roundSubPhase.set('Voting');
-    this.answers.set(data.answers.map(a => ({
-      id: a.id,
-      text: a.text,
-      playerId: a.authorId ?? '',
-      authorId: a.authorId
-    })));
+    this.answers.set(data.answers);
   }
 
-  onRoundResults(data: RoundResultsPayload): void {
+  onRoundResults(data: RoundResults): void {
     this.roundSubPhase.set('Scoring');
-    const rawAnswers = data.answers as Array<{ id: string; text: string; isReal?: boolean; authorId: string | null }>;
-    const normalizedAnswers = rawAnswers.map(a => ({
-      id: a.id,
-      text: a.text,
-      isReal: a.isReal ?? false,
-      playerId: a.isReal ? '' : (a.authorId ?? ''),
-      authorId: a.isReal ? null : (a.authorId ?? null),
-    }));
-    this.answers.set(normalizedAnswers);
-
-    const normalizedScores: FinalScore[] = data.scores.map(s => ({
-      playerId: s.id,
-      name: s.displayName,
-      score: s.score
-    }));
-    this.scores.set(normalizedScores);
+    this.answers.set(data.answers);
+    this.scores.set(data.scores);
 
     // Update player names and scores from backend cumulative totals
     this.players.update(players =>
       players.map(p => {
-        const roundScore = normalizedScores.find(s => s.playerId === p.id);
+        const roundScore = data.scores.find(s => s.playerId === p.id);
         return {
           ...p,
           name: roundScore?.name ?? p.name,
@@ -320,29 +297,29 @@ export class GameStateService {
     // Store cumulative scores in history — deltas are a display concern
     const entry: RoundHistoryEntry = {
       round: data.round,
-      scores: normalizedScores,
-      answers: normalizedAnswers
+      scores: data.scores,
+      answers: data.answers
     };
     this.currentRoundData.set(entry);
     this.roundHistory.update(h => [...h, entry]);
   }
 
-  onGameOver(data: { scores: BackendScore[] }): void {
+  onGameOver(data: GameOver): void {
     this.phase.set('GameOver');
     this.players.update(players =>
       players.map(p => {
-        const s = data.scores.find(s => s.id === p.id);
+        const s = data.scores.find(s => s.playerId === p.id);
         return s ? { ...p, score: s.score } : p;
       })
     );
   }
 
-  onTimerTick(data: { secondsRemaining: number; totalSeconds: number }): void {
+  onTimerTick(data: TimerTick): void {
     this.timerSecondsRemaining.set(data.secondsRemaining);
     this.timerTotalSeconds.set(data.totalSeconds);
   }
 
-  onYourAnswerId(data: YourAnswerIdPayload): void {
+  onYourAnswerId(data: YourAnswerId): void {
     this.yourAnswerIds.update(ids => ({
       ...ids,
       [data.round]: data.answerId

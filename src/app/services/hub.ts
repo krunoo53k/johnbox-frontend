@@ -1,20 +1,24 @@
 import { Injectable, inject, OnDestroy } from '@angular/core';
 import { HubConnection, HubConnectionBuilder, HubConnectionState } from '@microsoft/signalr';
 import { HttpTransportType } from '@microsoft/signalr';
+import * as v from 'valibot';
 import { environment } from '../../environments/environment';
 import { GameStateService } from './game-state';
 import {
-  RoomPhase,
-  ConnectionState,
-  RoundData,
-  ServerError,
-  BackendScore,
-  AnswerEntry,
-  LobbyStatePayload,
-  YourAnswerIdPayload,
-  RoundResultsPayload,
-  VotingAnswer
-} from '../models/hub-types';
+  PlayerJoinedWire, mapPlayerJoined,
+  PlayerLeftWire, mapPlayerLeft,
+  RoomPhaseChangedWire, mapRoomPhaseChanged,
+  LobbyStateWire, mapLobbyState,
+  RoundStartedWire, mapRoundStarted,
+  VotingStartedWire, mapVotingStarted,
+  RoundResultsWire, mapRoundResults,
+  GameOverWire, mapGameOver,
+  YourAnswerIdWire, mapYourAnswerId,
+  ErrorWire, mapError,
+  PlayerConnectionChangedWire, mapPlayerConnectionChanged,
+  TimerTickWire, mapTimerTick,
+  ServerError
+} from './hub-contract';
 
 @Injectable({ providedIn: 'root' })
 export class HubService implements OnDestroy {
@@ -68,11 +72,12 @@ export class HubService implements OnDestroy {
       }
     });
 
-    conn.on('playerJoined', (data: { playerId: string; name: string }) => {
+    conn.on('playerJoined', (raw: unknown) => {
       try {
-        this.gameState.onPlayerJoined(data);
+        const wire = v.parse(PlayerJoinedWire, raw);
+        this.gameState.onPlayerJoined(mapPlayerJoined(wire));
       } catch (e) {
-        console.error('Error handling playerJoined:', e);
+        console.error('[hub] playerJoined contract violation:', e);
         this.gameState.onError({
           code: 'HUB_ERROR',
           message: 'Failed to process player joined event'
@@ -80,11 +85,12 @@ export class HubService implements OnDestroy {
       }
     });
 
-    conn.on('lobbyState', (data: LobbyStatePayload) => {
+    conn.on('lobbyState', (raw: unknown) => {
       try {
-        this.gameState.onLobbyState(data);
+        const wire = v.parse(LobbyStateWire, raw);
+        this.gameState.onLobbyState(mapLobbyState(wire));
       } catch (e) {
-        console.error('Error handling lobbyState:', e);
+        console.error('[hub] lobbyState contract violation:', e);
         this.gameState.onError({
           code: 'HUB_ERROR',
           message: 'Failed to process lobby state event'
@@ -92,85 +98,99 @@ export class HubService implements OnDestroy {
       }
     });
 
-    conn.on('playerLeft', (data: { playerId: string }) => {
+    conn.on('playerLeft', (raw: unknown) => {
       try {
-        this.gameState.onPlayerLeft(data);
+        const wire = v.parse(PlayerLeftWire, raw);
+        this.gameState.onPlayerLeft(mapPlayerLeft(wire));
       } catch (e) {
-        console.error('Error handling playerLeft:', e);
+        console.error('[hub] playerLeft contract violation:', e);
       }
     });
 
-    conn.on('playerConnectionChanged', (data: { playerId: string; state: ConnectionState }) => {
+    conn.on('playerConnectionChanged', (raw: unknown) => {
       try {
-        this.gameState.onPlayerConnectionChanged(data);
+        const wire = v.parse(PlayerConnectionChangedWire, raw);
+        this.gameState.onPlayerConnectionChanged(mapPlayerConnectionChanged(wire));
       } catch (e) {
-        console.error('Error handling playerConnectionChanged:', e);
+        console.error('[hub] playerConnectionChanged contract violation:', e);
       }
     });
 
-    conn.on('roomPhaseChanged', (data: { phase: RoomPhase }) => {
+    conn.on('roomPhaseChanged', (raw: unknown) => {
       try {
-        this.gameState.onPhaseChanged(data);
+        const wire = v.parse(RoomPhaseChangedWire, raw);
+        this.gameState.onPhaseChanged(mapRoomPhaseChanged(wire));
       } catch (e) {
-        console.error('Error handling roomPhaseChanged:', e);
+        console.error('[hub] roomPhaseChanged contract violation:', e);
       }
     });
 
-    conn.on('roundStarted', (data: RoundData) => {
+    conn.on('roundStarted', (raw: unknown) => {
       try {
-        this.gameState.onRoundStarted(data);
+        const wire = v.parse(RoundStartedWire, raw);
+        this.gameState.onRoundStarted(mapRoundStarted(wire));
       } catch (e) {
-        console.error('Error handling roundStarted:', e);
+        console.error('[hub] roundStarted contract violation:', e);
       }
     });
 
-    conn.on('votingStarted', (data: { answers: VotingAnswer[]; prompt: string; blank: string }) => {
+    conn.on('votingStarted', (raw: unknown) => {
       try {
-        this.gameState.onVotingStarted(data);
+        const wire = v.parse(VotingStartedWire, raw);
+        this.gameState.onVotingStarted(mapVotingStarted(wire));
       } catch (e) {
-        console.error('Error handling votingStarted:', e);
+        console.error('[hub] votingStarted contract violation:', e);
       }
     });
 
-    conn.on('roundResults', (data: RoundResultsPayload) => {
+    conn.on('roundResults', (raw: unknown) => {
       try {
-        this.gameState.onRoundResults(data);
+        const wire = v.parse(RoundResultsWire, raw);
+        this.gameState.onRoundResults(mapRoundResults(wire));
       } catch (e) {
-        console.error('Error handling roundResults:', e);
+        console.error('[hub] roundResults contract violation:', e);
       }
     });
 
-    conn.on('yourAnswerId', (data: YourAnswerIdPayload) => {
+    conn.on('yourAnswerId', (raw: unknown) => {
       try {
-        this.gameState.onYourAnswerId(data);
+        const wire = v.parse(YourAnswerIdWire, raw);
+        this.gameState.onYourAnswerId(mapYourAnswerId(wire));
       } catch (e) {
-        console.error('Error handling yourAnswerId:', e);
+        console.error('[hub] yourAnswerId contract violation:', e);
       }
     });
 
-    conn.on('gameOver', (data: { scores: BackendScore[] }) => {
+    conn.on('gameOver', (raw: unknown) => {
       try {
-        this.gameState.onGameOver(data);
+        const wire = v.parse(GameOverWire, raw);
+        this.gameState.onGameOver(mapGameOver(wire));
       } catch (e) {
-        console.error('Error handling gameOver:', e);
+        console.error('[hub] gameOver contract violation:', e);
       }
     });
 
-    conn.on('timerTick', (data: { secondsRemaining: number; totalSeconds: number }) => {
+    conn.on('timerTick', (raw: unknown) => {
       try {
-        this.gameState.onTimerTick(data);
+        const wire = v.parse(TimerTickWire, raw);
+        this.gameState.onTimerTick(mapTimerTick(wire));
       } catch (e) {
-        console.error('Error handling timerTick:', e);
+        console.error('[hub] timerTick contract violation:', e);
       }
     });
 
-    conn.on('error', (data: ServerError) => {
-      this.gameState.onError(data);
+    conn.on('error', (raw: unknown) => {
+      try {
+        const wire = v.parse(ErrorWire, raw);
+        this.gameState.onError(mapError(wire));
+      } catch (e) {
+        console.error('[hub] error contract violation:', e);
+      }
     });
   }
 
   async startConnection(): Promise<void> {
-    if (this._connection?.state === HubConnectionState.Connected) return; // Already connected
+    if (this._connection?.state === HubConnectionState.Connected) return;
     try {
       await this.connection.start();
       this.gameState.setConnected(true);
@@ -180,7 +200,7 @@ export class HubService implements OnDestroy {
       this.gameState.onError({
         code: 'CONNECTION_ERROR',
         message: 'Could not connect to game server'
-      });
+      } satisfies ServerError);
     }
   }
 
