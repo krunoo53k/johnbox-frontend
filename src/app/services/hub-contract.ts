@@ -1,5 +1,7 @@
 import * as v from 'valibot';
-import { RoomPhase, ConnectionState } from '../models/hub-types';
+import { RoomPhase, ConnectionState, type ServerError } from '../models/hub-types';
+
+export type { ServerError };
 
 // ─── Wire Schemas (mirror backend HubContractTests exact JSON keys) ───
 
@@ -77,16 +79,6 @@ export const ErrorWire = v.object({
   message: v.string(),
 });
 
-export const PlayerConnectionChangedWire = v.object({
-  playerId: v.string(),
-  state: v.string(),
-});
-
-export const TimerTickWire = v.object({
-  secondsRemaining: v.number(),
-  totalSeconds: v.number(),
-});
-
 // ─── Internal Domain Types (what game-state receives) ───
 
 export interface PlayerJoined {
@@ -133,21 +125,6 @@ export interface GameOver {
 export interface YourAnswerId {
   round: number;
   answerId: string;
-}
-
-export interface ServerError {
-  code: string;
-  message: string;
-}
-
-export interface PlayerConnectionChanged {
-  playerId: string;
-  state: ConnectionState;
-}
-
-export interface TimerTick {
-  secondsRemaining: number;
-  totalSeconds: number;
 }
 
 // ─── Mappers (wire -> internal, normalization lives here only) ───
@@ -235,12 +212,4 @@ export function mapYourAnswerId(wire: v.InferOutput<typeof YourAnswerIdWire>): Y
 
 export function mapError(wire: v.InferOutput<typeof ErrorWire>): ServerError {
   return { code: wire.code, message: wire.message };
-}
-
-export function mapPlayerConnectionChanged(wire: v.InferOutput<typeof PlayerConnectionChangedWire>): PlayerConnectionChanged {
-  return { playerId: wire.playerId, state: wire.state as ConnectionState };
-}
-
-export function mapTimerTick(wire: v.InferOutput<typeof TimerTickWire>): TimerTick {
-  return { secondsRemaining: wire.secondsRemaining, totalSeconds: wire.totalSeconds };
 }

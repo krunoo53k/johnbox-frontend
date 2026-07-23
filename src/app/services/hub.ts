@@ -15,8 +15,6 @@ import {
   GameOverWire, mapGameOver,
   YourAnswerIdWire, mapYourAnswerId,
   ErrorWire, mapError,
-  PlayerConnectionChangedWire, mapPlayerConnectionChanged,
-  TimerTickWire, mapTimerTick,
   ServerError
 } from './hub-contract';
 
@@ -107,15 +105,6 @@ export class HubService implements OnDestroy {
       }
     });
 
-    conn.on('playerConnectionChanged', (raw: unknown) => {
-      try {
-        const wire = v.parse(PlayerConnectionChangedWire, raw);
-        this.gameState.onPlayerConnectionChanged(mapPlayerConnectionChanged(wire));
-      } catch (e) {
-        console.error('[hub] playerConnectionChanged contract violation:', e);
-      }
-    });
-
     conn.on('roomPhaseChanged', (raw: unknown) => {
       try {
         const wire = v.parse(RoomPhaseChangedWire, raw);
@@ -167,15 +156,6 @@ export class HubService implements OnDestroy {
         this.gameState.onGameOver(mapGameOver(wire));
       } catch (e) {
         console.error('[hub] gameOver contract violation:', e);
-      }
-    });
-
-    conn.on('timerTick', (raw: unknown) => {
-      try {
-        const wire = v.parse(TimerTickWire, raw);
-        this.gameState.onTimerTick(mapTimerTick(wire));
-      } catch (e) {
-        console.error('[hub] timerTick contract violation:', e);
       }
     });
 

@@ -17,9 +17,7 @@ import {
   VotingStarted,
   RoundResults,
   GameOver,
-  YourAnswerId,
-  PlayerConnectionChanged,
-  TimerTick
+  YourAnswerId
 } from './hub-contract';
 
 export interface RoundHistoryEntry {
@@ -241,14 +239,6 @@ export class GameStateService {
     );
   }
 
-  onPlayerConnectionChanged(data: PlayerConnectionChanged): void {
-    this.players.update(players =>
-      players.map(p =>
-        p.id === data.playerId ? { ...p, state: data.state } : p
-      )
-    );
-  }
-
   onPhaseChanged(data: PhaseChanged): void {
     this.phase.set(data.phase);
     if (data.phase === 'Lobby') {
@@ -312,11 +302,6 @@ export class GameStateService {
         return s ? { ...p, score: s.score } : p;
       })
     );
-  }
-
-  onTimerTick(data: TimerTick): void {
-    this.timerSecondsRemaining.set(data.secondsRemaining);
-    this.timerTotalSeconds.set(data.totalSeconds);
   }
 
   onYourAnswerId(data: YourAnswerId): void {
