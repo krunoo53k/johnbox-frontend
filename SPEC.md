@@ -69,6 +69,12 @@ Routing uses `HashLocationStrategy` (hash-based) for static file serving.
 
 ## 4. SignalR hub contract (client-side view)
 
+> **Authoritative wire shapes:** exact field names/types are defined by
+> `src/app/services/hub-contract.ts` (valibot schemas, runtime-enforced)
+> and pinned backend-side by `../johnbox-backend/tests/.../HubContractTests.cs`.
+> The tables below describe *semantics only* — read `hub-contract.ts` for
+> exact fields. Do not hand-write a field name from this prose.
+
 All communication goes through `/hub/game`. The `HubService` manages the
 connection. The hub URL is configurable (default: same origin + `/hub/game`).
 
@@ -146,31 +152,36 @@ In zoneless + OnPush mode:
 
 | Method | Params | When called |
 |---|---|---|
-| `registerAsHost` | `code: string` | Host clicks "Create Room" on landing page (after REST room creation). |
-| `joinRoom` | `code: string, playerName: string, existingPlayerId?: string` | Player enters room code + name. `existingPlayerId` is populated on reconnect. |
-| `startGame` | `code: string` | Host clicks "Start Game" in lobby (only when ≥ 2 players joined). |
-| `submitInput` | `code: string, payload: { text: string }` | Player submits an answer during the Submitting phase. |
-| `submitVote` | `code: string, payload: { vote: string }` | Player votes during the Voting phase. `vote` is the `answerId` of the chosen answer (not playerId — answers are anonymized during voting). |
-| `advanceRound` | `code: string` | Host clicks "Next Round" on the score page, or timer expires. Transitions from `RoundResults` to next round or `GameOver`. |
-| `leaveRoom` | `code: string` | Player clicks "Leave Room" button. |
+| `registerAsHost` | `code` | Host clicks "Create Room" (after REST creation). |
+| `joinRoom` | `code, playerName, existingPlayerId?` | Player joins; `existingPlayerId` populated on reconnect. |
+| `startGame` | `code` | Host clicks "Start Game" (≥ 2 players). |
+| `submitInput` | `code, payload` | **Single method for both phases:** `{ text }` submits an answer (Submitting); `{ vote: answerId }` votes (Voting). **There is no `submitVote` method** — voting uses `submitInput`. |
+| `advanceRound` | `code` | Host clicks "Next Round" on the score page, or timer expires. |
+| `restartGame` | `code` | Host clicks "Play Again" on game-over. |
+| `leaveRoom` | `code` | Player clicks "Leave Room". |
+
+ (Note: any component code still calling `hubService.submitVote(...)` must
+ be updated to `hubService.submitInput(code, { vote: answerId })` or similar
+ — see `src/app/services/hub.ts` `submitVote` method body which wraps
+ `SubmitInput` with the correct payload shape.)
 
 ### 4.3 Server → Client (group broadcasts)
 
 The server broadcasts to `Clients.Group(code)` for room-scoped events. The
-`HubService` subscribes to these and pushes updates to `GameStateService`.
+`HubService` subscribes and routes each through `v.parse(Schema, raw)` →
+`map(wire)` → `GameStateService.onX(internal)` (see `hub-contract.ts`).
 
-| Event | Payload | When |
+| Event | Payload (semantic — exact shape in `hub-contract.ts`) | When |
 |---|---|---|
-| `playerJoined` | `{ playerId: string, name: string }` | A player joins or reconnects. |
-| `playerLeft` | `{ playerId: string }` | A player explicitly leaves or grace period expires. |
-| `playerConnectionChanged` | `{ playerId: string, state: "Connected" \| "Disconnected" \| "Left" }` | Player disconnects (grace timer starts) or reconnects. |
-| `roomPhaseChanged` | `{ phase: string }` | Any phase transition. Values: `"Lobby"`, `"Starting"`, `"InRound"`, `"RoundResults"`, `"GameOver"`. |
-| `roundStarted` | `{ roundNumber: number, prompt: string, promptCategory: string }` | A new round begins (Submitting phase). |
-| `timerTick` | `{ secondsRemaining: number, totalSeconds: number }` | Server-side countdown tick during Submitting and Voting phases. Sent every 1 second. Frontend uses this for progress bars/countdown displays. |
-| `votingStarted` | `{ answers: { answerId: string, text: string }[], roundNumber: number }` | After all submissions in, server shuffles answers and strips all playerId fields. Broadcasts anonymized answers for voting. **This is a separate event from `roundResults` — it contains NO player identity information to prevent cheating.** |
-| `roundResults` | `{ answers: { answerId: string, text: string, playerId: string }[], roundNumber: number, scores: { playerId: string, score: number }[] }` | After all votes in, server resolves scores and reveals the full breakdown: which answer was real (playerId), who wrote what, who voted for what, and updated scores. |
-| `gameOver` | `{ finalScores: { playerId: string, name: string, score: number }[], totalRounds: number }` | All rounds complete. |
-| `error` | `{ code: string, message: string }` | Action rejected (sent to single caller via `Clients.Caller`). |
+| `playerJoined` | player id + name | Join/reconnect |
+| `playerLeft` | player id | Leave / grace-timeout |
+| `roomPhaseChanged` | phase | Any transition |
+| `roundStarted` | round, total rounds, prompt, blank | New round (Submitting) |
+| `votingStarted` | anonymized answers (id + text), prompt, blank | After all submissions |
+| `yourAnswerId` | round + caller's own answer id | After submissions (per-caller) |
+| `roundResults` | revealed answers (id, text, isReal, authorId) + scores (id, displayName, score) + round | After all votes |
+| `gameOver` | final scores (id, displayName, score) | Last round complete |
+| `error` | code + message (single caller) | Rejected action |
 
 ### 4.4 Reconnect flow
 
@@ -302,7 +313,12 @@ Each round has sub-phases managed by the game state in `GameStateService`:
 
 ## 6. Domain model (TypeScript types)
 
-These mirror the backend domain types exactly. They live in `src/app/models/`.
+> **These are the frontend's INTERNAL domain types, not the wire shape.** They
+> do not match wire field names verbatim — `hub-contract.ts` mappers bridge
+> the wire into these types (e.g. wire `scores[].displayName` → internal
+> `name`; wire `authorId`/`id` → internal `playerId`/`id`). For the current
+> internal types and the wire schemas, `hub-contract.ts` is authoritative;
+> the definitions below are illustrative and may lag.
 
 ```typescript
 // Player state as seen by the frontend

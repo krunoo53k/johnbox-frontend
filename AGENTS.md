@@ -224,7 +224,49 @@ In zoneless + OnPush mode:
   signal or `@Input()` property. Method calls in templates are not tracked by
   OnPush and will not trigger updates.
 
-## 7. Concurrency rules (frontend perspective)
+## 7. Wire contract layer — source of truth (read before touching any hub event)
+
+Every SignalR payload is **validated at the hub boundary** before it reaches
+game state. This is the single place wire shapes and normalization live:
+
+- **`src/app/services/hub-contract.ts`** — valibot schemas (exact wire shape
+  of each event) + mappers (wire → internal domain types). `hub.ts` handlers
+  do `v.parse(Schema, raw)` → `map(wire)` → `gameState.onX(internal)`. A
+  backend field rename fails loudly here (named field) instead of a silent
+  `undefined.find()` deep in `GameStateService`.
+- The backend pins the same shapes in
+  **`../johnbox-backend/tests/.../HubContractTests.cs`** — the authoritative
+  wire contract. Read it for exact field names.
+
+Rules when adding or changing a hub event:
+
+1. **Never hand-write an inline payload type in a `conn.on(...)` handler.**
+   Add/change events only via `hub-contract.ts` (schema + mapper).
+   `GameStateService` methods take internal domain types, never raw wire
+   shapes.
+2. **The schema must match the backend's exact camelCase field names.**
+   Source of truth: `../johnbox-backend/tests/.../HubContractTests.cs`.
+   Unsure of a field name? **Read that test — do not guess.** Guessing is
+   how we got `finalScores` vs `scores`, `answerId` vs `id`, and a phantom
+   `submitVote`.
+3. **Normalization lives ONLY in the mappers** (`scores`→`FinalScore`,
+   wire `id`/`authorId` → internal `id`/`playerId`). Keep the two answer
+   shapes DISTINCT: `VotingStarted.answers` is anonymized (`{id, text}`
+   only); `RoundResults.answers` is full (`{id, text, isReal, authorId}`).
+   Never collapse them into one schema.
+4. **`submitVote` is NOT a hub method.** Voting goes through `submitInput`
+   with a `{ vote: answerId }` payload (the backend's single `SubmitInput`
+   handles both text and votes). Do not call or document a `submitVote`
+   method.
+5. **If a payload is `undefined`/unexpected at runtime, inspect the actual
+   wire shape** (the contract test, or the `[hub] <event> contract
+   violation` console line) **before changing code.** Do not rename a field
+   on a guess.
+6. **SPEC.md §4 documents semantics and timing, not exact field shapes.** For
+   exact fields, read `hub-contract.ts` (and the backend
+   `HubContractTests`).
+
+## 8. Concurrency rules (frontend perspective)
 
 The frontend is **never authoritative** — it reflects what the server tells it.
 This means:
@@ -239,7 +281,7 @@ This means:
   The frontend must handle these in order — don't show results then jump back to
   a lobby screen because the phase change arrived out of order.
 
-## 8. Commands
+## 9. Commands
 
 ```bash
 ng serve --port 4203 --host 0.0.0.0
@@ -250,9 +292,9 @@ ng test
 Every task that touches a component must include or update tests in the matching
 spec file (unless `--skip-tests` was used, in which case update tests in the
 next logical commit). Every task that touches the hub contract (event names,
-payload shapes) must update SPEC.md §5 in the same change.
+payload shapes) must update SPEC.md §4 in the same change.
 
-## 9. Things not to do without being asked
+## 10. Things not to do without being asked
 
 - Don't add authentication/authorization — v1 trusts room codes as the only gate.
 - Don't add a second mini-game beyond "Fake Out" unless asked.
@@ -267,7 +309,7 @@ payload shapes) must update SPEC.md §5 in the same change.
 - Don't add SSR / Angular Universal — this is a local dev tool.
 - Don't use `ngx-markdown` — not needed for a game UI.
 
-## 10. Component naming convention
+## 11. Component naming convention
 
 Angular 21+ standalone components MUST use `.component.ts` suffix (e.g.,
 `home.component.ts`, NOT `home.ts`). Using the wrong name causes:
@@ -279,7 +321,7 @@ Angular 21+ standalone components MUST use `.component.ts` suffix (e.g.,
 Always use `ng generate component <feature>/<component-name> --standalone --skip-tests`.
 Never create component files manually.
 
-## 11. Angular Material configuration
+## 12. Angular Material configuration
 
 - Use the prebuilt dark theme in `src/styles.scss` (`@use '@angular/material/prebuilt-themes/indigo-pink.css'`)
 - Custom SCSS overrides go in `src/styles.scss` only
@@ -293,14 +335,14 @@ Never create component files manually.
 - Do NOT use `@angular/animations` — it is deprecated in v22
 - Do NOT import `MatButtonModule` etc. — always import standalone components (e.g. `MatButton from '@angular/material/button'`)
 
-## 12. Zero-Error Policy
+## 13. Zero-Error Policy
 
 - Run `ng build` after every logical change.
 - Build must produce **zero errors** before committing.
 - Warnings acceptable only for deprecations.
 - Never commit a broken build.
 
-## 13. Git workflow
+## 14. Git workflow
 
 - Atomic commits: one concern per commit.
 - Branch naming: `feat/<feature-name>`, `fix/<bug-name>`, `chore/<task-name>`.
