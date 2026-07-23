@@ -148,7 +148,7 @@ export class HubService implements OnDestroy {
       }
     });
 
-    conn.on('gameOver', (data: { finalScores: BackendScore[]; totalRounds: number }) => {
+    conn.on('gameOver', (data: { scores: BackendScore[] }) => {
       try {
         this.gameState.onGameOver(data);
       } catch (e) {

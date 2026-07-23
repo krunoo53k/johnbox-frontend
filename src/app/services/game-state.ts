@@ -327,13 +327,12 @@ export class GameStateService {
     this.roundHistory.update(h => [...h, entry]);
   }
 
-  onGameOver(data: { finalScores: BackendScore[]; totalRounds: number }): void {
+  onGameOver(data: { scores: BackendScore[] }): void {
     this.phase.set('GameOver');
-    this.totalRounds.set(data.totalRounds);
     this.players.update(players =>
       players.map(p => {
-        const fs = data.finalScores.find(s => s.id === p.id);
-        return fs ? { ...p, score: fs.score } : p;
+        const s = data.scores.find(s => s.id === p.id);
+        return s ? { ...p, score: s.score } : p;
       })
     );
   }

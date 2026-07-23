@@ -37,15 +37,15 @@ export class GameOverComponent implements OnInit {
       effect(() => {
         const phase = this.gameState.phase();
         if (phase === 'Lobby') {
-          const code = this.gameState.roomCode();
-          if (code) {
-            this.router.navigate([this.gameState.isHost() ? '/host/lobby' : '/lobby', code]);
+          const roomCode = this.gameState.roomCode();
+          if (roomCode) {
+            this.router.navigate([this.gameState.isHost() ? '/host/lobby' : '/lobby', roomCode]);
           }
         }
         if (phase === 'InRound') {
-          const code = this.gameState.roomCode();
-          if (code) {
-            this.router.navigate([this.gameState.isHost() ? '/host/game' : '/game', code]);
+          const roomCode = this.gameState.roomCode();
+          if (roomCode) {
+            this.router.navigate([this.gameState.isHost() ? '/host/game' : '/game', roomCode]);
           }
         }
       });
