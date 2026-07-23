@@ -1,6 +1,7 @@
 import { Injectable, inject, OnDestroy } from '@angular/core';
 import { HubConnection, HubConnectionBuilder, HubConnectionState } from '@microsoft/signalr';
 import { HttpTransportType } from '@microsoft/signalr';
+import { environment } from '../../environments/environment';
 import { GameStateService } from './game-state';
 import {
   RoomPhase,
@@ -17,7 +18,7 @@ import {
 
 @Injectable({ providedIn: 'root' })
 export class HubService implements OnDestroy {
-  private readonly hubUrl = 'http://localhost:5295';
+  private readonly hubUrl = environment.apiBaseUrl;
   private _connection: HubConnection | null = null;
   private readonly gameState = inject(GameStateService);
 

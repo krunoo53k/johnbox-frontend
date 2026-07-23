@@ -26,7 +26,7 @@ export default defineConfig({
       stderr: 'pipe',
     },
     {
-      command: 'npm start',
+      command: 'npm run ng -- serve -c e2e',
       url: PLAYWRIGHT_BASE_URL,
       timeout: 180_000,
       reuseExistingServer: !process.env.CI,
