@@ -1,4 +1,4 @@
-<div class="score-round-container">
+<div class="score-round-container" data-testid="score-round">
   <div class="score-round-card">
     <h1 class="title">Round {{ roundNumber() }} Results</h1>
 
@@ -53,6 +53,7 @@
         class="next-round-btn"
         (click)="nextRound()"
         [disabled]="isAdvancing"
+        data-testid="next-round"
       >
         @if (isAdvancing) {Advancing...} @else {Next Round}
       </button>

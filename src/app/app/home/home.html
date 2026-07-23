@@ -36,6 +36,7 @@
           class="action-btn join"
           (click)="joinRoom()"
           [disabled]="joining || roomCode.length !== 4"
+          data-testid="join-room"
         >
           Join
         </button>

@@ -25,6 +25,7 @@
         class="start-btn"
         (click)="startGame()"
         [disabled]="!gameState.canStartGame()"
+        data-testid="start-game"
       >
         Start Game
       </button>

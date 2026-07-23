@@ -7,6 +7,7 @@
     (keyup.enter)="submit.emit()"
     placeholder="Type your answer..."
     class="answer-field"
+    data-testid="answer-input"
   />
   <button
     mat-flat-button
@@ -14,6 +15,7 @@
     (click)="submit.emit()"
     [disabled]="disabled() || !text()"
     class="submit-btn"
+    data-testid="submit-answer"
   >
     Submit
   </button>

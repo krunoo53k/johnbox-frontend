@@ -1,6 +1,7 @@
 <div
   class="vote-card"
   (click)="vote.emit(answer().id)"
+  data-testid="vote-card"
 >
   <span class="vote-card-text">{{ answer().text }}</span>
 </div>
