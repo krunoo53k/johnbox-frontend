@@ -12,6 +12,7 @@
         [(ngModel)]="playerName"
         (keydown.enter)="createRoom()"
         maxlength="20"
+        data-testid="name-input"
       />
     </div>
 
@@ -22,6 +23,7 @@
         class="action-btn"
         (click)="createRoom()"
         [disabled]="creating"
+        data-testid="create-room"
       >
         Create Room
       </button>
