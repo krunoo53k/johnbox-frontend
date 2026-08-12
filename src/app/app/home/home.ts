@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { MatSnackBar } from '@angular/material/snack-bar';
@@ -24,8 +24,8 @@ export class HomeComponent implements OnInit {
 
   roomCode = '';
   playerName = '';
-  creating = false;
-  joining = false;
+  creating = signal(false);
+  joining = signal(false);
   error = this.gameState.error;
 
   ngOnInit(): void {
@@ -49,7 +49,7 @@ export class HomeComponent implements OnInit {
 
   async createRoom(): Promise<void> {
     if (!this.requireName()) return;
-    this.creating = true;
+    this.creating.set(true);
     this.gameState.clearError();
     try {
       const code = await this.roomService.createRoom();
@@ -71,14 +71,14 @@ export class HomeComponent implements OnInit {
         panelClass: ['error-snackbar']
       });
     } finally {
-      this.creating = false;
+      this.creating.set(false);
     }
   }
 
   async joinRoom(): Promise<void> {
     if (!this.requireName()) return;
     if (this.roomCode.length !== 4) return;
-    this.joining = true;
+    this.joining.set(true);
     this.gameState.clearError();
     try {
       const exists = await this.roomService.roomExists(this.roomCode);
@@ -107,7 +107,7 @@ export class HomeComponent implements OnInit {
         panelClass: ['error-snackbar']
       });
     } finally {
-      this.joining = false;
+      this.joining.set(false);
     }
   }
 }

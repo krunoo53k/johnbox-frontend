@@ -22,20 +22,20 @@
         color="primary"
         class="action-btn"
         (click)="createRoom()"
-        [disabled]="creating"
+        [disabled]="creating()"
         data-testid="create-room"
       >
         Create Room
       </button>
 
       <div class="join-section">
-        <jc-room-code-input [(code)]="roomCode" [disabled]="joining" />
+        <jc-room-code-input [(code)]="roomCode" [disabled]="joining()" />
         <button
           mat-stroked-button
           color="primary"
           class="action-btn join"
           (click)="joinRoom()"
-          [disabled]="joining || roomCode.length !== 4"
+          [disabled]="joining() || roomCode.length !== 4"
           data-testid="join-room"
         >
           Join
