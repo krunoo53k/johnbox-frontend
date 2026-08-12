@@ -18,7 +18,9 @@ import {
   RoundResults,
   GameOver,
   YourAnswerId,
-  RoomClosed
+  RoomClosed,
+  PlayerSubmitted,
+  PlayerVoted
 } from './hub-contract';
 
 export interface RoundHistoryEntry {
@@ -342,5 +344,17 @@ export class GameStateService {
       : 'The room was closed (idle timeout)';
     this.leaveRoom();
     this.onError({ code: 'ROOM_CLOSED', message: reasonMessage });
+  }
+
+  onPlayerSubmitted(data: PlayerSubmitted): void {
+    this.players.update(players =>
+      players.map(p => (p.id === data.playerId ? { ...p, hasSubmitted: true } : p))
+    );
+  }
+
+  onPlayerVoted(data: PlayerVoted): void {
+    this.players.update(players =>
+      players.map(p => (p.id === data.playerId ? { ...p, hasVoted: true } : p))
+    );
   }
 }

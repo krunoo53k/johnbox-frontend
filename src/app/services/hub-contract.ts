@@ -84,6 +84,14 @@ export const RoomClosedWire = v.object({
   reason: v.string(),
 });
 
+export const PlayerSubmittedWire = v.object({
+  playerId: v.string(),
+});
+
+export const PlayerVotedWire = v.object({
+  playerId: v.string(),
+});
+
 // ─── Internal Domain Types (what game-state receives) ───
 
 export interface PlayerJoined {
@@ -135,6 +143,14 @@ export interface YourAnswerId {
 export interface RoomClosed {
   roomCode: string;
   reason: string;
+}
+
+export interface PlayerSubmitted {
+  playerId: string;
+}
+
+export interface PlayerVoted {
+  playerId: string;
 }
 
 // ─── Mappers (wire -> internal, normalization lives here only) ───
@@ -226,4 +242,12 @@ export function mapError(wire: v.InferOutput<typeof ErrorWire>): ServerError {
 
 export function mapRoomClosed(wire: v.InferOutput<typeof RoomClosedWire>): RoomClosed {
   return { roomCode: wire.roomCode, reason: wire.reason };
+}
+
+export function mapPlayerSubmitted(wire: v.InferOutput<typeof PlayerSubmittedWire>): PlayerSubmitted {
+  return { playerId: wire.playerId };
+}
+
+export function mapPlayerVoted(wire: v.InferOutput<typeof PlayerVotedWire>): PlayerVoted {
+  return { playerId: wire.playerId };
 }

@@ -16,6 +16,8 @@ import {
   YourAnswerIdWire, mapYourAnswerId,
   ErrorWire, mapError,
   RoomClosedWire, mapRoomClosed,
+  PlayerSubmittedWire, mapPlayerSubmitted,
+  PlayerVotedWire, mapPlayerVoted,
   ServerError
 } from './hub-contract';
 
@@ -175,6 +177,24 @@ export class HubService implements OnDestroy {
         this.gameState.onRoomClosed(mapRoomClosed(wire));
       } catch (e) {
         console.error('[hub] RoomClosed contract violation:', e);
+      }
+    });
+
+    conn.on('playerSubmitted', (raw: unknown) => {
+      try {
+        const wire = v.parse(PlayerSubmittedWire, raw);
+        this.gameState.onPlayerSubmitted(mapPlayerSubmitted(wire));
+      } catch (e) {
+        console.error('[hub] playerSubmitted contract violation:', e);
+      }
+    });
+
+    conn.on('playerVoted', (raw: unknown) => {
+      try {
+        const wire = v.parse(PlayerVotedWire, raw);
+        this.gameState.onPlayerVoted(mapPlayerVoted(wire));
+      } catch (e) {
+        console.error('[hub] playerVoted contract violation:', e);
       }
     });
   }
