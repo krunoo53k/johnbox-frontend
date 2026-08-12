@@ -1,5 +1,6 @@
 import { Component, inject, OnInit, computed, effect, runInInjectionContext, Injector } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { HubService } from '../../services/hub';
 import { GameStateService } from '../../services/game-state';
 import { ScoreDisplayComponent } from '../../shared/score-display/score-display';
@@ -17,6 +18,7 @@ export class GameOverComponent implements OnInit {
   private readonly hubService = inject(HubService);
   protected readonly gameState = inject(GameStateService);
   private readonly injector = inject(Injector);
+  private readonly snackBar = inject(MatSnackBar);
 
   finalScores = computed(() => {
     const players = this.gameState.players();
@@ -47,6 +49,17 @@ export class GameOverComponent implements OnInit {
           if (roomCode) {
             this.router.navigate([this.gameState.isHost() ? '/host/game' : '/game', roomCode]);
           }
+        }
+      });
+    });
+
+    // Navigate to home when the room is closed by the server (e.g. janitor timeout)
+    runInInjectionContext(this.injector, () => {
+      effect(() => {
+        const error = this.gameState.error();
+        if (error?.code === 'ROOM_CLOSED') {
+          this.snackBar.open(error.message, undefined, { duration: 3000 });
+          this.router.navigate(['/']);
         }
       });
     });

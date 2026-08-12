@@ -75,6 +75,17 @@ export class GameComponent implements OnInit {
         }
       });
     });
+
+    // Navigate to home when the room is closed by the server (e.g. janitor timeout)
+    runInInjectionContext(this._injector, () => {
+      effect(() => {
+        const error = this.gameState.error();
+        if (error?.code === 'ROOM_CLOSED') {
+          this.snackBar.open(error.message, undefined, { duration: 3000 });
+          this.router.navigate(['/']);
+        }
+      });
+    });
   }
 
   getPlayerName(playerId: string): string {

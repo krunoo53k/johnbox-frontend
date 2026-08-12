@@ -15,6 +15,7 @@ import {
   GameOverWire, mapGameOver,
   YourAnswerIdWire, mapYourAnswerId,
   ErrorWire, mapError,
+  RoomClosedWire, mapRoomClosed,
   ServerError
 } from './hub-contract';
 
@@ -165,6 +166,15 @@ export class HubService implements OnDestroy {
         this.gameState.onError(mapError(wire));
       } catch (e) {
         console.error('[hub] error contract violation:', e);
+      }
+    });
+
+    conn.on('RoomClosed', (raw: unknown) => {
+      try {
+        const wire = v.parse(RoomClosedWire, raw);
+        this.gameState.onRoomClosed(mapRoomClosed(wire));
+      } catch (e) {
+        console.error('[hub] RoomClosed contract violation:', e);
       }
     });
   }

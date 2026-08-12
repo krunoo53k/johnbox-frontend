@@ -1,6 +1,7 @@
 import { Component, inject, OnInit, effect, runInInjectionContext, Injector } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { HubConnectionState } from '@microsoft/signalr';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { HubService } from '../../services/hub';
 import { GameStateService } from '../../services/game-state';
 import { PlayerListComponent } from '../../shared/player-list/player-list';
@@ -18,6 +19,7 @@ export class LobbyComponent implements OnInit {
   private readonly hubService = inject(HubService);
   protected readonly gameState = inject(GameStateService);
   private readonly injector = inject(Injector);
+  private readonly snackBar = inject(MatSnackBar);
 
   ngOnInit(): void {
     const code = this.route.snapshot.params['code'];
@@ -63,6 +65,17 @@ export class LobbyComponent implements OnInit {
           if (code) {
             this.router.navigate([this.gameState.isHost() ? '/host/game' : '/game', code]);
           }
+        }
+      });
+    });
+
+    // Navigate to home when the room is closed by the server (e.g. janitor timeout)
+    runInInjectionContext(this.injector, () => {
+      effect(() => {
+        const error = this.gameState.error();
+        if (error?.code === 'ROOM_CLOSED') {
+          this.snackBar.open(error.message, undefined, { duration: 3000 });
+          this.router.navigate(['/']);
         }
       });
     });

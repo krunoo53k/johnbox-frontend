@@ -17,7 +17,8 @@ import {
   VotingStarted,
   RoundResults,
   GameOver,
-  YourAnswerId
+  YourAnswerId,
+  RoomClosed
 } from './hub-contract';
 
 export interface RoundHistoryEntry {
@@ -333,5 +334,13 @@ export class GameStateService {
     this.isHost.set(false);
     this.players.set([]);
     this.resetRoundState();
+  }
+
+  onRoomClosed(data: RoomClosed): void {
+    const reasonMessage = data.reason === 'GameOverTimeout'
+      ? 'The room was closed (game over timeout)'
+      : 'The room was closed (idle timeout)';
+    this.leaveRoom();
+    this.onError({ code: 'ROOM_CLOSED', message: reasonMessage });
   }
 }

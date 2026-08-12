@@ -79,6 +79,11 @@ export const ErrorWire = v.object({
   message: v.string(),
 });
 
+export const RoomClosedWire = v.object({
+  roomCode: v.string(),
+  reason: v.string(),
+});
+
 // ─── Internal Domain Types (what game-state receives) ───
 
 export interface PlayerJoined {
@@ -125,6 +130,11 @@ export interface GameOver {
 export interface YourAnswerId {
   round: number;
   answerId: string;
+}
+
+export interface RoomClosed {
+  roomCode: string;
+  reason: string;
 }
 
 // ─── Mappers (wire -> internal, normalization lives here only) ───
@@ -212,4 +222,8 @@ export function mapYourAnswerId(wire: v.InferOutput<typeof YourAnswerIdWire>): Y
 
 export function mapError(wire: v.InferOutput<typeof ErrorWire>): ServerError {
   return { code: wire.code, message: wire.message };
+}
+
+export function mapRoomClosed(wire: v.InferOutput<typeof RoomClosedWire>): RoomClosed {
+  return { roomCode: wire.roomCode, reason: wire.reason };
 }
