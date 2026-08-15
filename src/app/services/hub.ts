@@ -34,7 +34,13 @@ export class HubService implements OnDestroy {
           skipNegotiation: true,
           transport: HttpTransportType.WebSockets
         })
-        
+        .withStatefulReconnect()
+        .withAutomaticReconnect({
+          nextRetryDelayInMilliseconds: retryContext => {
+            if (retryContext.previousRetryCount === 0) return 2000;
+            return 4000;
+          }
+        })
         .build();
 
       this.setupEventHandlers();

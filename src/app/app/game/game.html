@@ -57,7 +57,7 @@
       @if (gameState.playerId() === gameState.currentStarId() && gameState.currentStarId()) {
         <div class="star-message">
           <h2>You are the Star!</h2>
-          <p>Write your answer during the submitting phase. Others will try to guess it.</p>
+          <p>You don't vote this round. Wait for the others to guess your answer!</p>
         </div>
       } @else if (!gameState.playerHasVoted()) {
         <div class="vote-grid">
