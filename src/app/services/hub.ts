@@ -34,13 +34,7 @@ export class HubService implements OnDestroy {
           skipNegotiation: true,
           transport: HttpTransportType.WebSockets
         })
-        .withStatefulReconnect()
-        .withAutomaticReconnect({
-          nextRetryDelayInMilliseconds: retryContext => {
-            if (retryContext.previousRetryCount === 0) return 2000;
-            return 4000;
-          }
-        })
+        
         .build();
 
       this.setupEventHandlers();
@@ -231,6 +225,10 @@ export class HubService implements OnDestroy {
 
   async startGame(code: string): Promise<void> {
     await this.connection.invoke('startGame', code);
+  }
+
+  async startGameWithGameType(code: string, gameType: string): Promise<void> {
+    await this.connection.invoke('StartGameWithGameType', code, gameType);
   }
 
   async submitInput(code: string, text: string): Promise<void> {

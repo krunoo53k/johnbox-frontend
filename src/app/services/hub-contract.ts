@@ -34,7 +34,9 @@ export const RoundStartedWire = v.object({
   round: v.number(),
   totalRounds: v.number(),
   prompt: v.string(),
-  blank: v.string(),
+  blank: v.optional(v.string(), '___'),
+  authorId: v.optional(v.string()),
+  authorName: v.optional(v.string()),
 });
 
 export const VotingStartedWire = v.object({
@@ -43,7 +45,7 @@ export const VotingStartedWire = v.object({
     text: v.string(),
   })),
   prompt: v.string(),
-  blank: v.string(),
+  blank: v.optional(v.string()),
 });
 
 export const YourAnswerIdWire = v.object({
@@ -64,6 +66,7 @@ export const RoundResultsWire = v.object({
     score: v.number(),
   })),
   round: v.number(),
+  prompt: v.optional(v.string()),
 });
 
 export const GameOverWire = v.object({
@@ -117,6 +120,8 @@ export interface RoundStarted {
   totalRounds: number;
   prompt: string;
   blank: string;
+  authorId?: string;
+  authorName?: string;
 }
 
 export interface VotingStarted {
@@ -188,13 +193,15 @@ export function mapRoundStarted(wire: v.InferOutput<typeof RoundStartedWire>): R
     totalRounds: wire.totalRounds,
     prompt: wire.prompt,
     blank: wire.blank,
+    authorId: wire.authorId,
+    authorName: wire.authorName,
   };
 }
 
 export function mapVotingStarted(wire: v.InferOutput<typeof VotingStartedWire>): VotingStarted {
   return {
     prompt: wire.prompt,
-    blank: wire.blank,
+    blank: wire.blank ?? '',
     answers: wire.answers.map(a => ({
       id: a.id,
       text: a.text,

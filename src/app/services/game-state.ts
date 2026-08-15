@@ -45,6 +45,10 @@ export class GameStateService {
   readonly scores = signal<FinalScore[]>([]);
   readonly roundSubPhase = signal<RoundSubPhase>('Submitting');
 
+  // WWST star tracking
+  readonly currentStarId = signal<string>('');
+  readonly currentStarName = signal<string>('');
+
   // Round results data for score page
   readonly currentRoundData = signal<RoundHistoryEntry | null>(null);
   readonly roundHistory = signal<RoundHistoryEntry[]>([]);
@@ -260,6 +264,8 @@ export class GameStateService {
     this.answers.set([]);
     this.scores.set([]);
     this.yourAnswerIds.set({});
+    this.currentStarId.set(data.authorId ?? '');
+    this.currentStarName.set(data.authorName ?? '');
     this.players.update(players =>
       players.map(p => ({ ...p, hasSubmitted: false, hasVoted: false }))
     );
@@ -326,6 +332,8 @@ export class GameStateService {
     this.currentRoundData.set(null);
     this.roundHistory.set([]);
     this.currentRound.set(0);
+    this.currentStarId.set('');
+    this.currentStarName.set('');
   }
 
   leaveRoom(): void {

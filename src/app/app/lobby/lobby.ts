@@ -1,7 +1,8 @@
-import { Component, inject, OnInit, effect, runInInjectionContext, Injector } from '@angular/core';
+import { Component, inject, OnInit, effect, runInInjectionContext, Injector, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { HubConnectionState } from '@microsoft/signalr';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { FormsModule } from '@angular/forms';
 import { HubService } from '../../services/hub';
 import { GameStateService } from '../../services/game-state';
 import { PlayerListComponent } from '../../shared/player-list/player-list';
@@ -9,7 +10,7 @@ import { PlayerListComponent } from '../../shared/player-list/player-list';
 @Component({
   selector: 'jc-lobby',
   standalone: true,
-  imports: [PlayerListComponent],
+  imports: [PlayerListComponent, FormsModule],
   templateUrl: './lobby.html',
   styleUrls: ['./lobby.scss']
 })
@@ -20,6 +21,8 @@ export class LobbyComponent implements OnInit {
   protected readonly gameState = inject(GameStateService);
   private readonly injector = inject(Injector);
   private readonly snackBar = inject(MatSnackBar);
+
+  selectedGameType = signal<string>('FakeOut');
 
   ngOnInit(): void {
     const code = this.route.snapshot.params['code'];
@@ -85,7 +88,7 @@ export class LobbyComponent implements OnInit {
     const code = this.gameState.roomCode();
     if (!code) return;
     try {
-      await this.hubService.startGame(code);
+      await this.hubService.startGameWithGameType(code, this.selectedGameType());
     } catch (e) {
       console.error('Failed to start game:', e);
     }

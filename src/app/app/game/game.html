@@ -17,6 +17,9 @@
         @case ('Submitting') {
           <h2 class="prompt">{{ gameState.currentPrompt() }}</h2>
           <span class="blank">{{ gameState.currentCategory() }}</span>
+          @if (gameState.currentStarName()) {
+            <div class="star-announcement">{{ gameState.currentStarName() }} is the Star!</div>
+          }
         }
         @case ('Voting') {
           <h2 class="phase-title">Vote on an answer</h2>
@@ -51,7 +54,12 @@
 
     <!-- Voting phase -->
     @if (gameState.roundSubPhase() === 'Voting') {
-      @if (!gameState.playerHasVoted()) {
+      @if (gameState.playerId() === gameState.currentStarId() && gameState.currentStarId()) {
+        <div class="star-message">
+          <h2>You are the Star!</h2>
+          <p>Write your answer during the submitting phase. Others will try to guess it.</p>
+        </div>
+      } @else if (!gameState.playerHasVoted()) {
         <div class="vote-grid">
           @for (answer of gameState.answers(); track answer.id) {
             @if (answer.id !== gameState.myAnswerId()) {
