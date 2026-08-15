@@ -348,3 +348,24 @@ Never create component files manually.
 - Branch naming: `feat/<feature-name>`, `fix/<bug-name>`, `chore/<task-name>`.
 - Force push only on feature branches after confirming state.
 - Commit messages must be imperative: "fix: [description]" or "feat: [description]".
+
+## 15. Tool usage
+
+Use the native file tools — never shell out to `cat`, `echo`, `printf`, or `tee` for file I/O.
+
+- **`write`** — create new files or overwrite existing ones. Always use this instead of `cat > file << 'EOF'`.
+- **`edit`** — modify existing files with precise text replacement. Always use this instead of `sed`, `awk`, or `cat` for in-place edits.
+- **`read`** — read file contents. Always use this instead of `cat`, `head`, `tail`, or `less`.
+- **`bash`** — reserved for commands that must execute (builds, tests, git, npm, process management, network calls). Never use bash to create, write, or edit files.
+
+Violation example (DO NOT DO):
+```bash
+cat > /tmp/foo.ts << 'EOF'
+// ...
+EOF
+```
+
+Correct approach:
+```typescript
+write('/tmp/foo.ts', '// ...')
+```
