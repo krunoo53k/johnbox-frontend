@@ -45,17 +45,58 @@
 .game-type-options {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
-  align-items: flex-start;
+  gap: 0.75rem;
 }
 
-.game-type-option {
+.game-type-card {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 1rem;
+  width: 100%;
+  padding: 1rem 1.25rem;
+  background: var(--surface-800);
+  border: 2px solid var(--surface-600);
+  border-radius: 12px;
   color: var(--text-0);
-  font-size: 1rem;
   cursor: pointer;
+  text-align: left;
+  transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+
+  &:hover {
+    border-color: var(--primary-color);
+    background: var(--surface-700);
+  }
+
+  &.active {
+    border-color: var(--primary-color);
+    background: color-mix(in srgb, var(--primary-color) 15%, var(--surface-800));
+    box-shadow: 0 0 0 1px var(--primary-color);
+
+    .game-type-icon {
+      transform: scale(1.1);
+    }
+  }
+}
+
+.game-type-icon {
+  font-size: 1.75rem;
+  flex-shrink: 0;
+  transition: transform 0.15s ease;
+}
+
+.game-type-name {
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.game-type-desc {
+  display: block;
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.5);
+  margin-top: 0.15rem;
+  line-height: 1.3;
 }
 
 .start-btn {

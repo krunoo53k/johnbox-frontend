@@ -23,24 +23,28 @@
       <div class="game-type-section">
         <h2 class="section-title">Game Type</h2>
         <div class="game-type-options">
-          <label class="game-type-option">
-            <input
-              type="radio"
-              name="gameType"
-              value="FakeOut"
-              [(ngModel)]="selectedGameType"
-            />
-            Fake Out
-          </label>
-          <label class="game-type-option">
-            <input
-              type="radio"
-              name="gameType"
-              value="WhoWouldSayThat"
-              [(ngModel)]="selectedGameType"
-            />
-            Who Would Say That?
-          </label>
+          <button
+            type="button"
+            class="game-type-card"
+            [class.active]="selectedGameType() === 'FakeOut'"
+            (click)="selectedGameType.set('FakeOut')"
+            data-testid="game-type-fakeout"
+          >
+            <span class="game-type-icon">🎭</span>
+            <span class="game-type-name">Fake Out</span>
+            <span class="game-type-desc">Write a fake answer to a question — others guess if it's real</span>
+          </button>
+          <button
+            type="button"
+            class="game-type-card"
+            [class.active]="selectedGameType() === 'WhoWouldSayThat'"
+            (click)="selectedGameType.set('WhoWouldSayThat')"
+            data-testid="game-type-wwst"
+          >
+            <span class="game-type-icon">🤔</span>
+            <span class="game-type-name">Who Would Say That?</span>
+            <span class="game-type-desc">The Star writes an answer — others guess who said it</span>
+          </button>
         </div>
       </div>
 
