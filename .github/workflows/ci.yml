@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - run: npm run build
+
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Checkout the backend — playwright.config.ts starts it via webServer
+      - uses: actions/checkout@v4
+        with:
+          repository: krunoo53k/johnbox-backend
+          path: johnbox-backend
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - run: npm ci
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+
+      - name: Run Playwright tests
+        run: npx playwright test
+        env:
+          CI: true
+          BACKEND_PROJECT: ${{ github.workspace }}/johnbox-backend/src/JohnCube.Api/JohnCube.Api.csproj
+          PLAYWRIGHT_JUNIT_OUTPUT_NAME: ${{ github.workspace }}/playwright-report/junit.xml
+
+      - name: Report test results
+        if: always()
+        uses: dorny/test-reporters@v2
+        with:
+          name: Playwright Tests
+          path: playwright-report/junit.xml
+          reporter: java-junit
+
+      - name: Upload Playwright report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 30
