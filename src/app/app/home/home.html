@@ -1,26 +1,55 @@
-<div class="home-container">
-  <div class="home-card">
-    <h1 class="title">JohnCube</h1>
-    <p class="subtitle">Jackbox-style party game</p>
+<div class="jc-screen home-screen">
+  <div class="jc-spotlight" aria-hidden="true"></div>
 
-    <div class="name-section">
-      <input
-        matInput
-        type="text"
-        class="name-input"
-        placeholder="Enter your username"
-        [(ngModel)]="playerName"
-        (keydown.enter)="createRoom()"
-        maxlength="20"
-        data-testid="name-input"
-      />
+  <main class="home-card jc-pop">
+    <div class="home-hero">
+      <div class="jc-marquee marquee-top" aria-hidden="true"></div>
+
+      <h1 class="jc-wordmark wordmark">JohnCube</h1>
+      <p class="subtitle">Jackbox-style party game</p>
+
+      <ul class="hero-perks">
+        <li>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>Round up your friends</span>
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><path d="M12 18h.01"/></svg>
+          <span>Everyone plays on their phone</span>
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v6a5 5 0 0 1-10 0V4z"/><path d="M7 6H4v1a3 3 0 0 0 3 3"/><path d="M17 6h3v1a3 3 0 0 1-3 3"/></svg>
+          <span>Guess, vote, and steal the spotlight</span>
+        </li>
+      </ul>
     </div>
 
-    <div class="actions">
+    <section class="jukebox jc-panel jc-panel--brass" aria-label="Room setup">
+      <div class="name-section">
+        <label class="jc-label" for="player-name">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="2" width="6" height="12" rx="3"/>
+            <path d="M5 10v1a7 7 0 0 0 14 0v-1"/>
+            <path d="M12 18v4"/>
+            <path d="M8 22h8"/>
+          </svg>
+          Your name
+        </label>
+        <input
+          id="player-name"
+          type="text"
+          class="jc-field name-input"
+          placeholder="Enter your username"
+          [(ngModel)]="playerName"
+          (keydown.enter)="createRoom()"
+          maxlength="20"
+          data-testid="name-input"
+        />
+      </div>
+
       <button
-        mat-flat-button
-        color="primary"
-        class="action-btn"
+        type="button"
+        class="jc-btn jc-btn--primary jc-btn--block create-btn"
         (click)="createRoom()"
         [disabled]="creating()"
         data-testid="create-room"
@@ -28,12 +57,14 @@
         Create Room
       </button>
 
+      <div class="jc-divider" aria-hidden="true">or</div>
+
       <div class="join-section">
+        <span class="jc-label join-label">Have a code?</span>
         <jc-room-code-input [(code)]="roomCode" [disabled]="joining()" />
         <button
-          mat-stroked-button
-          color="primary"
-          class="action-btn join"
+          type="button"
+          class="jc-btn jc-btn--ghost jc-btn--block join-btn"
           (click)="joinRoom()"
           [disabled]="joining() || roomCode.length !== 4"
           data-testid="join-room"
@@ -41,10 +72,10 @@
           Join
         </button>
       </div>
-    </div>
+    </section>
 
     @if (error()) {
-      <div class="error-msg">{{ error() }}</div>
+      <div class="error-msg" role="alert">{{ error() }}</div>
     }
-  </div>
+  </main>
 </div>
