@@ -6,15 +6,14 @@
     (ngModelChange)="textChange.emit($event)"
     (keyup.enter)="submit.emit()"
     placeholder="Type your answer..."
-    class="answer-field"
+    class="jc-field answer-field"
     data-testid="answer-input"
   />
   <button
-    mat-flat-button
     type="button"
+    class="jc-btn jc-btn--primary submit-btn"
     (click)="submit.emit()"
     [disabled]="disabled() || !text()"
-    class="submit-btn"
     data-testid="submit-answer"
   >
     Submit

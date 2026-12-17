@@ -2,20 +2,29 @@
   @for (entry of displayEntries(); track entry.playerId) {
     <div class="score-row" [class.leader]="entry.rank === 1">
       @if (showRank()) {
-        <span class="rank">#{{ entry.rank }}</span>
+        <span class="rank jc-tabular">#{{ entry.rank }}</span>
+        @if (entry.rank === 1) {
+          <svg class="trophy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M8 21h8"/>
+            <path d="M12 17v4"/>
+            <path d="M7 4h10v6a5 5 0 0 1-10 0V4z"/>
+            <path d="M7 6H4v1a3 3 0 0 0 3 3"/>
+            <path d="M17 6h3v1a3 3 0 0 1-3 3"/>
+          </svg>
+        }
       }
       <span class="player-name">{{ entry.name }}</span>
       @if (showPreviousScore()) {
         @if ('previousScore' in entry) {
-          <span class="score-previous">{{ entry.previousScore }}</span>
-          <span class="score-delta" [class.zero]="entry.roundPoints === 0">+{{ entry.roundPoints }}</span>
-          <span class="score-arrow">→</span>
-          <span class="player-score">{{ entry.score }}</span>
+          <span class="score-previous jc-tabular">{{ entry.previousScore }}</span>
+          <span class="score-delta jc-tabular" [class.zero]="entry.roundPoints === 0">+{{ entry.roundPoints }}</span>
+          <svg class="score-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
+          <span class="player-score jc-tabular">{{ entry.score }}</span>
         } @else {
-          <span class="player-score">{{ entry.score }}</span>
+          <span class="player-score jc-tabular">{{ entry.score }}</span>
         }
       } @else {
-        <span class="player-score">{{ entry.score }}</span>
+        <span class="player-score jc-tabular">{{ entry.score }}</span>
       }
     </div>
   }

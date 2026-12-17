@@ -2,40 +2,56 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1rem;
-  padding: 2rem;
-  border-radius: 16px;
-  background: var(--surface-800);
-  border: 1px solid var(--outline-color);
-  color: var(--text-0);
+  gap: 0.9rem;
+  padding: 2rem 1.5rem;
+  border-radius: var(--jc-radius);
+  background: linear-gradient(180deg, rgba(71, 32, 63, 0.5), rgba(42, 26, 58, 0.75));
+  border: 1px solid rgba(245, 185, 66, 0.25);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.4);
+  color: var(--jc-cream);
   width: 100%;
   box-sizing: border-box;
 }
 
+.waiting-spinner {
+  width: 3rem;
+  height: 3rem;
+  animation: jc-spin 1.1s linear infinite;
+  filter: drop-shadow(0 0 8px rgba(53, 224, 224, 0.45));
+
+  .spinner-track {
+    stroke: rgba(53, 224, 224, 0.18);
+  }
+
+  .spinner-arc {
+    stroke: var(--jc-neon-cyan);
+  }
+}
+
 .waiting-heading {
-  color: var(--primary-color);
   margin: 0;
-  font-size: 1.5rem;
-  font-weight: 600;
+  font-size: 1.15rem;
+  color: var(--jc-neon-pink);
+  text-shadow: 0 0 12px rgba(255, 79, 163, 0.45);
 }
 
 .waiting-message {
-  color: var(--text-500);
+  color: var(--jc-cream-pink);
   margin: 0;
   font-size: 0.95rem;
 }
 
 .waiting-count {
-  color: var(--text-500);
+  color: var(--jc-cream-brass);
   margin: 0;
   font-size: 0.9rem;
-  font-weight: 500;
+  font-weight: 700;
 }
 
 .waiting-list {
   list-style: none;
   padding: 0;
-  margin: 0.5rem 0 0 0;
+  margin: 0.4rem 0 0 0;
   width: 100%;
 }
 
@@ -43,41 +59,50 @@
   display: flex;
   flex-direction: row;
   align-items: center;
-  justify-content: space-between;
-  padding: 0.5rem 0.75rem;
+  gap: 0.6rem;
+  padding: 0.5rem 0.7rem;
   border-radius: 8px;
 }
 
 .waiting-player + .waiting-player {
-  border-top: 1px solid var(--outline-color);
+  border-top: 1px solid rgba(245, 185, 66, 0.12);
 }
 
 .waiting-mark {
-  color: var(--text-500);
-  font-size: 1.1rem;
-  width: 1.5rem;
-  text-align: center;
+  color: var(--jc-cream-pink);
+  width: 1.4rem;
+  height: 1.4rem;
   flex-shrink: 0;
+  display: inline-flex;
+
+  svg {
+    width: 100%;
+    height: 100%;
+  }
 }
 
 .waiting-player.done .waiting-mark {
-  color: var(--success-color);
+  color: var(--jc-success);
 }
 
 .waiting-name {
-  color: var(--text-500);
+  color: var(--jc-cream-pink);
   font-size: 0.95rem;
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .waiting-player.done .waiting-name {
-  color: var(--text-0);
-  font-weight: 500;
+  color: var(--jc-cream);
+  font-weight: 700;
 }
 
 .waiting-time {
-  color: var(--text-500);
+  color: var(--jc-cream-brass);
   margin: 0;
   font-size: 0.85rem;
+  font-weight: 700;
 }
 
 .sr-only {

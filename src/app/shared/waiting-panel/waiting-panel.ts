@@ -1,5 +1,4 @@
 import { Component, input, computed } from '@angular/core';
-import { MatProgressSpinner } from '@angular/material/progress-spinner';
 
 export interface WaitingPlayer {
   name: string;
@@ -8,7 +7,7 @@ export interface WaitingPlayer {
 
 @Component({
   selector: 'jc-waiting-panel',
-  imports: [MatProgressSpinner],
+  imports: [],
   templateUrl: './waiting-panel.html',
   styleUrls: ['./waiting-panel.scss']
 })
