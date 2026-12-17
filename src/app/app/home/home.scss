@@ -1,76 +1,141 @@
-.home-container {
-  display: flex;
+.home-screen {
   justify-content: center;
-  align-items: center;
-  min-height: 100vh;
-  background: var(--surface-950);
-  padding: 1rem;
 }
 
 .home-card {
-  text-align: center;
-  max-width: 400px;
+  position: relative;
+  z-index: 1;
   width: 100%;
+  max-width: 440px;
+  text-align: center;
 }
 
-.title {
-  font-size: 2.5rem;
-  font-weight: 800;
-  color: var(--text-0);
-  margin-bottom: 0.25rem;
+.marquee-top {
+  margin-bottom: 1.6rem;
+}
+
+.wordmark {
+  font-size: clamp(2.4rem, 10vw, 4.2rem);
+  line-height: 1.15;
+  margin-bottom: 0.3rem;
+  /* The signature moment: the sign flickers on, then settles into a glow breathe */
+  animation:
+    jc-ignite 2.4s linear both,
+    jc-neon-breathe 3.6s ease-in-out 2.4s infinite;
 }
 
 .subtitle {
-  color: rgba(255, 255, 255, 0.6);
-  margin-bottom: 1.5rem;
+  color: var(--jc-cream-pink);
+  font-weight: 600;
+  font-size: 1.02rem;
+  letter-spacing: 0.02em;
+  margin-bottom: 1.7rem;
+}
+
+/* Desktop-only hero weight: a compact "how it works" strip balances the
+   dense jukebox panel on wide screens. Hidden on phone, where the single
+   centered column is already verified clean. */
+.hero-perks {
+  display: none;
+}
+
+.jukebox {
+  text-align: left;
+  padding: 1.5rem 1.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.05rem;
 }
 
 .name-section {
-  margin-bottom: 1.5rem;
+  display: flex;
+  flex-direction: column;
 }
 
 .name-input {
-  width: 100%;
   text-align: center;
-  font-size: 1rem;
-  padding: 0.75rem;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 4px;
-  color: var(--text-0);
-  outline: none;
-}
-
-.name-input:focus {
-  border-color: var(--primary-color);
-}
-
-.name-input::placeholder {
-  color: rgba(255, 255, 255, 0.4);
-}
-
-.actions {
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-}
-
-.action-btn {
-  width: 100%;
   font-size: 1.1rem;
-  padding: 0.75rem 1.5rem;
+  letter-spacing: 0.02em;
+}
+
+.create-btn {
+  font-size: 1.02rem;
+  padding-block: 1.05rem;
 }
 
 .join-section {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1rem;
+  gap: 0.7rem;
+}
+
+.join-label {
+  margin-bottom: 0;
+}
+
+jc-room-code-input {
+  width: 100%;
 }
 
 .error-msg {
-  margin-top: 1rem;
-  width: 100%;
-  color: var(--error-color);
-  font-size: 0.875rem;
+  margin-top: 1.1rem;
+  color: var(--jc-error);
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+/* Desktop: two-column hero — big neon sign on the left, jukebox on the right.
+   A 440px phone column would float in a 1280px void; this earns the width
+   (SPEC §15 requires 1280px+). Phone layout above is untouched. */
+@media (min-width: 960px) {
+  .home-card {
+    max-width: 1100px;
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 3rem;
+    align-items: center;
+  }
+
+  .home-hero {
+    text-align: left;
+  }
+
+  .wordmark {
+    font-size: clamp(3.6rem, 6.5vw, 5.3rem);
+  }
+
+  .subtitle {
+    font-size: 1.15rem;
+    margin-bottom: 0;
+  }
+
+  .hero-perks {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-top: 2.2rem;
+    list-style: none;
+    padding: 0;
+
+    li {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      color: var(--jc-cream-pink);
+      font-weight: 600;
+      font-size: 1rem;
+    }
+
+    svg {
+      width: 1.4rem;
+      height: 1.4rem;
+      flex-shrink: 0;
+      color: var(--jc-brass);
+    }
+  }
+
+  .jukebox {
+    padding: 1.8rem 1.7rem;
+  }
 }

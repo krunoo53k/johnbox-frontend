@@ -2,7 +2,6 @@ import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { MatInputModule } from '@angular/material/input';
 import { RoomService } from '../../services/room';
 import { HubService } from '../../services/hub';
 import { GameStateService } from '../../services/game-state';
@@ -11,7 +10,7 @@ import { RoomCodeInputComponent } from '../../shared/room-code-input/room-code-i
 @Component({
   selector: 'jc-home',
   standalone: true,
-  imports: [RoomCodeInputComponent, MatInputModule, FormsModule],
+  imports: [RoomCodeInputComponent, FormsModule],
   templateUrl: './home.html',
   styleUrls: ['./home.scss']
 })
