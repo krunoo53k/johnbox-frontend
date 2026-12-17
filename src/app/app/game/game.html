@@ -1,35 +1,40 @@
-<div class="game-container">
-  <div class="game-card">
+<div class="jc-screen jc-screen--top game-screen">
+  <main class="game-card jc-pop">
     <!-- Timer -->
     @if (gameState.timerTotalSeconds() > 0) {
-      <div class="timer-bar">
+      <div class="timer-row">
         <div
-          class="timer-fill"
-          [style.width.%]="(gameState.timerSecondsRemaining() / gameState.timerTotalSeconds()) * 100"
-        ></div>
-        <span class="timer-text">{{ gameState.timerSecondsRemaining() }}s</span>
+          class="jc-timer"
+          [class.jc-timer--urgent]="gameState.timerSecondsRemaining() <= gameState.timerTotalSeconds() * 0.25"
+        >
+          <div
+            class="jc-timer-fill"
+            [style.width.%]="(gameState.timerSecondsRemaining() / gameState.timerTotalSeconds()) * 100"
+          ></div>
+        </div>
+        <span class="timer-text jc-tabular">{{ gameState.timerSecondsRemaining() }}s</span>
       </div>
     }
 
     <!-- Phase header -->
-    <div class="phase-header">
+    <header class="phase-header">
       @switch (gameState.roundSubPhase()) {
         @case ('Submitting') {
+          <span class="jc-chip jc-chip--cyan category-chip">{{ gameState.currentCategory() }}</span>
           <h2 class="prompt">{{ gameState.currentPrompt() }}</h2>
-          <span class="blank">{{ gameState.currentCategory() }}</span>
           @if (gameState.currentStarName()) {
-            <div class="star-announcement">{{ gameState.currentStarName() }} is the Star!</div>
+            <div class="star-announcement"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l2.95 5.98 6.6.96-4.78 4.65 1.13 6.58L12 17.57l-5.9 3.1 1.13-6.58L2.45 9.44l6.6-.96L12 2.5z"/></svg>{{ gameState.currentStarName() }} is the Star!</div>
           }
         }
         @case ('Voting') {
-          <h2 class="phase-title">Vote on an answer</h2>
+          <h2 class="jc-sign phase-title">Vote on an answer</h2>
         }
       }
-    </div>
+    </header>
 
     <!-- Submitter count (host only) -->
     @if (gameState.isHost() && gameState.roundSubPhase() === 'Submitting') {
-      <div class="submitter-count">
+      <div class="submitter-count jc-tabular">
         {{ gameState.submitterCount() }} / {{ gameState.connectedPlayers().length }} submitted
       </div>
     }
@@ -55,8 +60,11 @@
     <!-- Voting phase -->
     @if (gameState.roundSubPhase() === 'Voting') {
       @if (gameState.playerId() === gameState.currentStarId() && gameState.currentStarId()) {
-        <div class="star-message">
-          <h2>You are the Star!</h2>
+        <div class="star-message jc-panel jc-panel--brass">
+          <svg class="star-big" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 2.5l2.95 5.98 6.6.96-4.78 4.65 1.13 6.58L12 17.57l-5.9 3.1 1.13-6.58L2.45 9.44l6.6-.96L12 2.5z"/>
+          </svg>
+          <h2 class="jc-sign">You are the Star!</h2>
           <p>You don't vote this round. Wait for the others to guess your answer!</p>
         </div>
       } @else if (!gameState.playerHasVoted()) {
@@ -88,8 +96,8 @@
     }
 
     <!-- Round number -->
-    <div class="round-info">
+    <div class="round-info jc-tabular">
       Round {{ gameState.currentRound() }} / {{ gameState.totalRounds() }}
     </div>
-  </div>
+  </main>
 </div>
