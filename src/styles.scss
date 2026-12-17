@@ -1,20 +1,96 @@
+/* ==========================================================================
+   JohnCube — Karaoke Bar design system
+   One world, every surface. The living room as a bar stage: velvet, brass,
+   neon tube. The stage ground is fixed; active state rides over it.
+   ========================================================================== */
 @use '@angular/material' as mat;
 @use 'sass:map';
 
-// Custom primary palette generated from #bb86fc
-$jc-primary: (
+/* --------------------------------------------------------------------------
+   1. Fonts — self-hosted (public/fonts, served at /fonts/)
+   Monoton = neon tube (wordmark + room codes)
+   Bungee  = painted signage (headings, labels, buttons)
+   Nunito  = rounded body (variable 400–800)
+   -------------------------------------------------------------------------- */
+@font-face {
+  font-family: 'Monoton';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/monoton-400-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Monoton';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/monoton-400-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
+    U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
+    U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Bungee';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/bungee-400-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Bungee';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/bungee-400-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
+    U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
+    U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Nunito';
+  font-style: normal;
+  font-weight: 400 800; /* variable font — one file serves every weight */
+  font-display: swap;
+  src: url('/fonts/nunito-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Nunito';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url('/fonts/nunito-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
+    U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
+    U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* --------------------------------------------------------------------------
+   2. Material baseline — retuned to the bar so focus/ripple/snackbar are
+   on-world. Hand-built neon-pink tonal palette (same key structure the old
+   theme used). MatSnackBar stays; buttons/inputs/spinner are custom.
+   -------------------------------------------------------------------------- */
+$jc-neon-pink: (
   0: #000000,
-  10: #21005d,
-  20: #381e72,
-  30: #4f378b,
-  40: #6750a4,
-  50: #7f67be,
-  60: #9a82db,
-  70: #b69df8,
-  80: #bb86fc,
-  90: #eaddff,
-  95: #f6edff,
-  99: #fffbfe,
+  10: #33001a,
+  20: #4d0026,
+  30: #75003d,
+  40: #9e0d54,
+  50: #c62268,
+  60: #ee3d7d,
+  70: #ff4fa3,
+  80: #ff7ab5,
+  90: #ffb3d3,
+  95: #ffd6e6,
+  99: #ffeff5,
   100: #ffffff,
   neutral: map.get(mat.$violet-palette, neutral),
   neutral-variant: map.get(mat.$violet-palette, neutral-variant),
@@ -23,63 +99,579 @@ $jc-primary: (
 @include mat.theme((
   color: (
     theme-type: dark,
-    primary: $jc-primary,
+    primary: $jc-neon-pink,
     secondary: mat.$violet-palette,
     tertiary: mat.$orange-palette,
   ),
   typography: (
-    plain-family: 'Inter',
+    plain-family: 'Nunito',
   ),
   density: (
     scale: 0,
   ),
 ));
 
-// ── Alias layer ──────────────────────────────────────────
-// Maps existing component SCSS variable names to M3 tokens.
-// New components should use --mat-sys-* names directly.
-// Migrate aliases gradually, then delete this block.
+/* --------------------------------------------------------------------------
+   3. Karaoke Bar tokens
+   Physical scene: a dim room, TV glow, phones in hand — the dark warm
+   interior is forced by the use scene, not by category. Secondary text is
+   tinted from the hue, never gray.
+   -------------------------------------------------------------------------- */
 :root {
   color-scheme: dark;
 
-  // Primary
-  --primary-color: var(--mat-sys-primary);
-  --primary-color-200: var(--mat-sys-primary-container);
-  --primary-color-900: var(--mat-sys-primary-container);
+  /* Stage ground — fixed, never repaints */
+  --jc-plum-950: #1d1128;
+  --jc-plum-900: #2a1a3a;
+  --jc-wine-800: #47203f;
+  --jc-wine-700: #5c2a50;
 
-  // Surfaces
-  --surface-950: var(--mat-sys-surface);
-  --surface-900: var(--mat-sys-surface-container-low);
-  --surface-800: var(--mat-sys-surface-container);
-  --surface-750: var(--mat-sys-surface-container-high);
-  --surface-700: var(--mat-sys-surface-container-highest);
-  --surface-600: var(--mat-sys-surface-container-highest);
+  /* The only saturated voices */
+  --jc-neon-pink: #ff4fa3;
+  --jc-neon-pink-soft: #ff7ab5;
+  --jc-neon-cyan: #35e0e0;
+  --jc-neon-cyan-soft: #8ef0f0;
 
-  // Text
-  --text-0: var(--mat-sys-on-surface);
-  --text-500: var(--mat-sys-on-surface-variant);
+  /* Brass carries structure, winners, "on stage" */
+  --jc-brass: #f5b942;
+  --jc-brass-deep: #c98f1b;
+  --jc-brass-glow: rgba(245, 185, 66, 0.55);
 
-  // On-color (text/icon on a colored fill)
-  --on-primary-color: var(--mat-sys-on-primary);
+  /* Text — cream, tinted for secondary (never gray) */
+  --jc-cream: #fff3e0;
+  --jc-cream-pink: #f6d9e4;   /* secondary tinted from pink */
+  --jc-cream-cyan: #d3f2f2;   /* secondary tinted from cyan */
+  --jc-cream-brass: #f7e3b6;  /* secondary tinted from brass */
 
-  // Semantic
-  --error-color: var(--mat-sys-error);
-  --success-color: #4ade80; // No M3 success token — custom
-  --outline-color: var(--mat-sys-outline-variant);
+  /* Semantic, on-world */
+  --jc-error: #ff6b6b;
+  --jc-success: #5ce8a0;
+
+  /* Motion — overshoot-settle is the world's bounce; expo is its glide */
+  --jc-ease-settle: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --jc-ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --jc-dur-fast: 160ms;
+  --jc-dur-med: 320ms;
+  --jc-dur-slow: 480ms;
+
+  --jc-radius: 18px;
+  --jc-radius-sm: 12px;
+
+  /* ---------- Alias layer (kept so any lingering var() still resolves) ---------- */
+  --primary-color: var(--jc-neon-pink);
+  --primary-color-200: var(--jc-neon-pink);
+  --primary-color-900: var(--jc-neon-pink);
+  --surface-950: var(--jc-plum-900);
+  --surface-900: var(--jc-plum-900);
+  --surface-800: var(--jc-wine-800);
+  --surface-750: var(--jc-wine-700);
+  --surface-700: var(--jc-wine-700);
+  --surface-600: var(--jc-wine-800);
+  --text-0: var(--jc-cream);
+  --text-500: var(--jc-cream-pink);
+  --on-primary-color: #2b0a1d;
+  --error-color: var(--jc-error);
+  --success-color: var(--jc-success);
+  --outline-color: rgba(245, 185, 66, 0.28);
 }
 
+/* --------------------------------------------------------------------------
+   4. Base — the stage ground
+   -------------------------------------------------------------------------- */
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
 }
 
-html, body {
+html,
+body {
   height: 100%;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 }
 
 body {
-  background-color: var(--surface-950);
-  color: #fff;
+  font-family: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  color: var(--jc-cream);
+  background-color: var(--jc-plum-900);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Fixed stage ground: warm spotlight from above, pink bounce from the floor,
+   velvet curtain sheen. Never repaints — every screen rides on top.
+   (::before instead of background-attachment: fixed — mobile-safe.) */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    radial-gradient(130% 60% at 50% -12%, rgba(245, 185, 66, 0.18), transparent 62%),
+    radial-gradient(90% 45% at 50% 112%, rgba(255, 79, 163, 0.12), transparent 60%),
+    repeating-linear-gradient(90deg,
+      rgba(71, 32, 63, 0) 0 26px,
+      rgba(71, 32, 63, 0.22) 26px 52px);
+}
+
+h1, h2, h3, h4 {
+  font-weight: 800;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+p {
+  line-height: 1.5;
+}
+
+/* --------------------------------------------------------------------------
+   5. Screen scaffolding
+   -------------------------------------------------------------------------- */
+.jc-screen {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1rem 3rem;
+  /* The spotlight bleeds past the edges on purpose (its sweep animation needs
+     the overhang), but that bleed was creating horizontal document overflow —
+     a themed scrollbar along the bottom. `overflow-x: clip` trims it at the
+     screen edge without forcing overflow-y to auto (unlike `hidden`), so
+     vertical scroll and the glow are both untouched. */
+  overflow-x: clip;
+}
+
+.jc-screen--top {
+  justify-content: flex-start;
+  padding-top: 2rem;
+}
+
+/* Spotlight: a soft moving glow that rides over the fixed ground */
+.jc-spotlight {
+  position: absolute;
+  inset: -20% -10% auto -10%;
+  height: 70%;
+  pointer-events: none;
+  background: radial-gradient(50% 60% at 50% 20%, rgba(255, 243, 224, 0.13), transparent 70%);
+  animation: jc-spotlight-sweep 9s ease-in-out infinite;
+}
+
+/* --------------------------------------------------------------------------
+   6. Themed browser surfaces (never ship defaults)
+   -------------------------------------------------------------------------- */
+::selection {
+  background: var(--jc-neon-pink);
+  color: #2b0a1d;
+}
+
+input,
+textarea {
+  caret-color: var(--jc-neon-cyan);
+}
+
+:focus-visible {
+  outline: 3px solid var(--jc-neon-cyan);
+  outline-offset: 2px;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--jc-wine-700) var(--jc-plum-950);
+}
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+*::-webkit-scrollbar-track {
+  background: var(--jc-plum-950);
+}
+*::-webkit-scrollbar-thumb {
+  background: var(--jc-wine-700);
+  border-radius: 8px;
+  border: 2px solid var(--jc-plum-950);
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--jc-neon-pink);
+}
+
+.jc-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* --------------------------------------------------------------------------
+   7. Motion — one authored grammar
+   The signature moment is the neon ignition on the home wordmark
+   (.wordmark in home.scss); everything else is plain pops and glides.
+   -------------------------------------------------------------------------- */
+@keyframes jc-pop-in {
+  0% { opacity: 0; transform: scale(0.86) translateY(8px); }
+  70% { transform: scale(1.04) translateY(-2px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+@keyframes jc-ignite {
+  0% { opacity: 0; }
+  8% { opacity: 0.7; }
+  10% { opacity: 0.25; }
+  18% { opacity: 0.95; }
+  21% { opacity: 0.5; }
+  30% { opacity: 1; }
+  34% { opacity: 0.75; }
+  45%, 100% { opacity: 1; }
+}
+@keyframes jc-neon-breathe {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.82; }
+}
+@keyframes jc-spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes jc-marquee-chase {
+  to { background-position-x: 44px; }
+}
+@keyframes jc-spotlight-sweep {
+  0%, 100% { transform: translateX(-12%) rotate(-2deg); opacity: 0.5; }
+  50% { transform: translateX(12%) rotate(2deg); opacity: 0.75; }
+}
+
+.jc-pop {
+  animation: jc-pop-in var(--jc-dur-med) var(--jc-ease-settle) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   8. Type voices
+   -------------------------------------------------------------------------- */
+.jc-wordmark {
+  font-family: 'Monoton', cursive;
+  font-weight: 400;
+  color: var(--jc-neon-pink);
+  letter-spacing: 0.02em;
+  text-shadow:
+    0 0 6px rgba(255, 79, 163, 0.9),
+    0 0 18px rgba(255, 79, 163, 0.6),
+    0 0 42px rgba(255, 79, 163, 0.4);
+}
+
+.jc-sign {
+  font-family: 'Bungee', 'Nunito', sans-serif;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--jc-cream);
+}
+
+.jc-neon-pink {
+  color: var(--jc-neon-pink);
+  text-shadow: 0 0 6px rgba(255, 79, 163, 0.85), 0 0 18px rgba(255, 79, 163, 0.5);
+}
+.jc-neon-cyan {
+  color: var(--jc-neon-cyan);
+  text-shadow: 0 0 6px rgba(53, 224, 224, 0.85), 0 0 18px rgba(53, 224, 224, 0.5);
+}
+.jc-neon-brass {
+  color: var(--jc-brass);
+  text-shadow: 0 0 6px var(--jc-brass-glow), 0 0 18px rgba(245, 185, 66, 0.4);
+}
+
+/* --------------------------------------------------------------------------
+   9. Panels & marquee
+   Full borders only — never a one-sided accent bar.
+   -------------------------------------------------------------------------- */
+.jc-panel {
+  position: relative;
+  background: linear-gradient(180deg, rgba(71, 32, 63, 0.6), rgba(42, 26, 58, 0.82));
+  border: 1px solid rgba(245, 185, 66, 0.26);
+  border-radius: var(--jc-radius);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 243, 224, 0.07);
+  padding: 1.25rem;
+}
+
+.jc-panel--brass {
+  border-color: rgba(245, 185, 66, 0.5);
+  box-shadow:
+    0 18px 44px rgba(0, 0, 0, 0.5),
+    0 0 0 1px rgba(245, 185, 66, 0.18),
+    inset 0 1px 0 rgba(255, 243, 224, 0.1);
+}
+
+.jc-marquee {
+  height: 10px;
+  border-radius: 6px;
+  background-image: radial-gradient(circle 3px at 7px 50%, var(--jc-brass) 90%, transparent);
+  background-size: 22px 10px;
+  background-repeat: repeat-x;
+  filter: drop-shadow(0 0 4px var(--jc-brass-glow));
+  animation: jc-marquee-chase 1.2s linear infinite;
+}
+
+/* --------------------------------------------------------------------------
+   10. Buttons — custom, in the world's vocabulary (Bungee signage + neon/brass)
+   -------------------------------------------------------------------------- */
+.jc-btn {
+  font-family: 'Bungee', 'Nunito', sans-serif;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 0.95rem;
+  border: 0;
+  border-radius: 14px;
+  padding: 0.95rem 1.5rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  transition:
+    transform var(--jc-dur-fast) var(--jc-ease-settle),
+    box-shadow var(--jc-dur-med) var(--jc-ease-expo),
+    filter var(--jc-dur-fast) var(--jc-ease-expo);
+}
+.jc-btn:active {
+  transform: scale(0.97);
+}
+.jc-btn:disabled {
+  cursor: not-allowed;
+  /* Opacity, not grayscale — the button keeps its hue and reads as
+     "intentionally inactive", not "broken/unstyled". */
+  opacity: 0.5;
+  box-shadow: none;
+  transform: none;
+}
+
+.jc-btn--primary {
+  color: #2b0a1d;
+  background: linear-gradient(180deg, var(--jc-neon-pink-soft), var(--jc-neon-pink));
+  box-shadow: 0 0 18px rgba(255, 79, 163, 0.55), 0 10px 24px rgba(0, 0, 0, 0.4);
+}
+.jc-btn--primary:hover:not(:disabled) {
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 0 26px rgba(255, 79, 163, 0.75), 0 14px 30px rgba(0, 0, 0, 0.45);
+}
+
+.jc-btn--brass {
+  color: #241a05;
+  background: linear-gradient(180deg, #ffd97a, var(--jc-brass));
+  box-shadow: 0 0 16px rgba(245, 185, 66, 0.45), 0 10px 22px rgba(0, 0, 0, 0.4);
+}
+.jc-btn--brass:hover:not(:disabled) {
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 0 24px rgba(245, 185, 66, 0.65), 0 14px 28px rgba(0, 0, 0, 0.45);
+}
+
+.jc-btn--ghost {
+  color: var(--jc-cream-cyan);
+  background: transparent;
+  border: 2px solid rgba(53, 224, 224, 0.6);
+}
+.jc-btn--ghost:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: var(--jc-neon-cyan);
+  box-shadow: 0 0 18px rgba(53, 224, 224, 0.4);
+  background: rgba(53, 224, 224, 0.08);
+}
+
+.jc-btn--quiet {
+  color: var(--jc-cream-pink);
+  background: transparent;
+  border: 2px solid rgba(255, 243, 224, 0.22);
+}
+.jc-btn--quiet:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: rgba(255, 243, 224, 0.5);
+  color: var(--jc-cream);
+}
+
+.jc-btn--block {
+  width: 100%;
+}
+
+/* --------------------------------------------------------------------------
+   11. Fields — jukebox selectors
+   -------------------------------------------------------------------------- */
+.jc-field {
+  width: 100%;
+  font-family: 'Nunito', sans-serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--jc-cream);
+  background: rgba(29, 17, 40, 0.66);
+  border: 2px solid rgba(53, 224, 224, 0.45);
+  border-radius: var(--jc-radius-sm);
+  padding: 0.9rem 1rem;
+  outline: none;
+  transition: border-color var(--jc-dur-fast) var(--jc-ease-expo),
+    box-shadow var(--jc-dur-med) var(--jc-ease-expo);
+}
+.jc-field::placeholder {
+  color: rgba(246, 217, 228, 0.65);
+  font-weight: 600;
+}
+.jc-field:focus {
+  border-color: var(--jc-neon-cyan);
+  box-shadow: 0 0 0 4px rgba(53, 224, 224, 0.18), 0 0 18px rgba(53, 224, 224, 0.3);
+}
+.jc-field:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.jc-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: 'Bungee', sans-serif;
+  font-weight: 400;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--jc-brass);
+  margin-bottom: 0.5rem;
+
+  svg {
+    width: 1.15em;
+    height: 1.15em;
+    flex-shrink: 0;
+  }
+}
+
+/* Room code — neon tube display */
+.jc-code {
+  font-family: 'Monoton', cursive;
+  font-weight: 400;
+  color: var(--jc-neon-cyan);
+  letter-spacing: 0.14em;
+  text-shadow: 0 0 6px rgba(53, 224, 224, 0.9), 0 0 20px rgba(53, 224, 224, 0.55),
+    0 0 44px rgba(53, 224, 224, 0.35);
+}
+
+.jc-code-input {
+  font-family: 'Bungee', sans-serif;
+  font-weight: 400;
+  font-size: 1.35rem;
+  text-transform: uppercase;
+  letter-spacing: 0.3em;
+  text-align: center;
+  color: var(--jc-neon-cyan);
+  text-shadow: 0 0 8px rgba(53, 224, 224, 0.55);
+  background: rgba(29, 17, 40, 0.66);
+  /* Solid cyan border — same field chrome as .jc-field, so the code entry
+     reads as a styled input, not a dashed drop-zone. The lobby's room-code
+     display is cyan neon too, so this matches the world. */
+  border: 2px solid rgba(53, 224, 224, 0.45);
+  border-radius: var(--jc-radius-sm);
+  padding: 0.8rem 0.4rem 0.8rem 0.7rem; /* extra left pad balances the tracking */
+  outline: none;
+  width: 100%;
+  transition: border-color var(--jc-dur-fast) var(--jc-ease-expo),
+    box-shadow var(--jc-dur-med) var(--jc-ease-expo);
+}
+.jc-code-input::placeholder {
+  color: rgba(211, 242, 242, 0.72);
+  text-shadow: none;
+}
+.jc-code-input:focus {
+  border-color: var(--jc-neon-cyan);
+  box-shadow: 0 0 0 4px rgba(53, 224, 224, 0.18), 0 0 18px rgba(53, 224, 224, 0.3);
+}
+.jc-code-input:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* --------------------------------------------------------------------------
+   12. Ruled finite countdown (the tape-side ruler) — time is bounded material
+   NOTE: .jc-timer-fill transition duration (1s linear) is load-bearing:
+   score-round.ts waits for it before advancing. Do not change casually.
+   -------------------------------------------------------------------------- */
+.jc-timer {
+  position: relative;
+  height: 14px;
+  border-radius: 8px;
+  background: rgba(29, 17, 40, 0.8);
+  border: 1px solid rgba(245, 185, 66, 0.3);
+  overflow: hidden;
+}
+.jc-timer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(90deg,
+    rgba(255, 243, 224, 0.28) 0 1px,
+    transparent 1px 10%);
+  pointer-events: none;
+}
+.jc-timer-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--jc-neon-cyan), var(--jc-neon-pink));
+  box-shadow: 0 0 12px rgba(255, 79, 163, 0.5);
+  transition: width 1s linear;
+}
+.jc-timer--urgent .jc-timer-fill {
+  background: linear-gradient(90deg, var(--jc-brass), var(--jc-error));
+  animation: jc-neon-breathe 0.7s ease-in-out infinite;
+}
+
+/* --------------------------------------------------------------------------
+   13. Chips & dividers
+   -------------------------------------------------------------------------- */
+.jc-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: 'Bungee', sans-serif;
+  font-weight: 400;
+  font-size: 0.66rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  padding: 0.28rem 0.6rem;
+  border-radius: 999px;
+  color: #241a05;
+  background: var(--jc-brass);
+  box-shadow: 0 0 12px rgba(245, 185, 66, 0.4);
+
+  svg {
+    width: 1em;
+    height: 1em;
+    flex-shrink: 0;
+  }
+}
+.jc-chip--pink {
+  color: #2b0a1d;
+  background: var(--jc-neon-pink);
+  box-shadow: 0 0 12px rgba(255, 79, 163, 0.45);
+}
+.jc-chip--cyan {
+  color: #06222a;
+  background: var(--jc-neon-cyan);
+  box-shadow: 0 0 12px rgba(53, 224, 224, 0.45);
+}
+
+.jc-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--jc-cream-pink);
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+.jc-divider::before,
+.jc-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(245, 185, 66, 0.4), transparent);
 }
