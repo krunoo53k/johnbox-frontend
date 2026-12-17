@@ -1,6 +1,11 @@
 <div
   class="vote-card"
+  role="button"
+  tabindex="0"
+  [attr.aria-label]="'Vote for: ' + answer().text"
   (click)="vote.emit(answer().id)"
+  (keydown.enter)="vote.emit(answer().id)"
+  (keydown.space)="$event.preventDefault(); vote.emit(answer().id)"
   data-testid="vote-card"
 >
   <span class="vote-card-text">{{ answer().text }}</span>

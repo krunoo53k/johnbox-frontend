@@ -4,10 +4,10 @@
       <span class="player-name">{{ player.name }}</span>
       <span class="connection-dot" [class.connected]="player.state === 'Connected'" [class.disconnected]="player.state === 'Disconnected'" [class.left]="player.state === 'Left'"></span>
       @if (showScores()) {
-        <span class="player-score">{{ player.score }}</span>
+        <span class="player-score jc-tabular">{{ player.score }}</span>
       }
       @if (player.isHost) {
-        <span class="host-badge">HOST</span>
+        <span class="jc-chip host-badge">Host</span>
       }
     </div>
   }

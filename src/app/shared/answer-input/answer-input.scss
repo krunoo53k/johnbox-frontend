@@ -1,29 +1,25 @@
 .answer-input {
   display: flex;
-  gap: 0.5rem;
+  gap: 0.6rem;
   width: 100%;
 }
 
 .answer-field {
   flex: 1;
-  padding: 0.75rem 1rem;
-  border: 2px solid var(--surface-700);
-  border-radius: 8px;
-  background: var(--surface-800);
-  color: var(--text-0);
-  font-size: 1rem;
-}
-
-.answer-field:focus {
-  outline: none;
-  border-color: var(--primary-color);
-}
-
-.answer-field:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
+  min-width: 0;
 }
 
 .submit-btn {
+  flex-shrink: 0;
   white-space: nowrap;
+}
+
+@media (max-width: 440px) {
+  .answer-input {
+    flex-direction: column;
+  }
+
+  .submit-btn {
+    width: 100%;
+  }
 }

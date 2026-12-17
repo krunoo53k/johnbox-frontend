@@ -1,19 +1,35 @@
 .vote-card {
-  padding: 1.25rem 1.5rem;
-  border: none;
-  border-radius: 12px;
-  background: var(--surface-800);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  position: relative;
+  padding: 1.1rem 1.3rem;
+  background: linear-gradient(180deg, rgba(71, 32, 63, 0.55), rgba(42, 26, 58, 0.8));
+  border: 1px solid rgba(245, 185, 66, 0.25);
+  border-radius: var(--jc-radius-sm);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
   cursor: pointer;
-  transition: border-color 0.2s, background 0.2s, box-shadow 0.2s, transform 0.15s;
+  animation: jc-pop-in var(--jc-dur-med) var(--jc-ease-settle) both;
+  transition:
+    transform var(--jc-dur-fast) var(--jc-ease-settle),
+    border-color var(--jc-dur-fast) var(--jc-ease-expo),
+    box-shadow var(--jc-dur-med) var(--jc-ease-expo);
 }
 
-.vote-card:hover {
-  background: var(--surface-750);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
-  transform: translateY(-2px);
+.vote-card:hover,
+.vote-card:focus-visible {
+  transform: translateY(-3px) scale(1.01);
+  border-color: var(--jc-neon-cyan);
+  box-shadow:
+    0 0 0 1px rgba(53, 224, 224, 0.4),
+    0 0 22px rgba(53, 224, 224, 0.25),
+    0 12px 26px rgba(0, 0, 0, 0.45);
+}
+
+.vote-card:active {
+  transform: scale(0.98);
 }
 
 .vote-card-text {
-  color: var(--text-0);
+  color: var(--jc-cream);
+  font-weight: 600;
+  font-size: 1.02rem;
+  line-height: 1.35;
 }

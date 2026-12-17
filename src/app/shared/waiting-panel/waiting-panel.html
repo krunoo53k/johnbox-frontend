@@ -1,19 +1,22 @@
 <div class="waiting-panel" role="status" aria-live="polite">
-  <mat-progress-spinner
-    mode="indeterminate"
-    diameter="48"
-    aria-label="Waiting for other players"
-  ></mat-progress-spinner>
+  <svg class="waiting-spinner" viewBox="0 0 48 48" role="img" aria-label="Waiting for other players">
+    <circle class="spinner-track" cx="24" cy="24" r="20" fill="none" stroke-width="4"/>
+    <circle class="spinner-arc" cx="24" cy="24" r="20" fill="none" stroke-width="4" stroke-linecap="round" stroke-dasharray="90 126"/>
+  </svg>
 
-  <h2 class="waiting-heading">{{ heading() }}</h2>
+  <h2 class="waiting-heading jc-sign">{{ heading() }}</h2>
   <p class="waiting-message">{{ message() }}</p>
-  <p class="waiting-count">{{ doneCount() }} / {{ players().length }} done</p>
+  <p class="waiting-count jc-tabular">{{ doneCount() }} / {{ players().length }} done</p>
 
   <ul class="waiting-list" aria-label="Player status">
     @for (p of players(); track p.name) {
       <li class="waiting-player" [class.done]="p.done">
         <span class="waiting-mark" aria-hidden="true">
-          @if (p.done) { ✓ } @else { … }
+          @if (p.done) {
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>
+          } @else {
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          }
         </span>
         <span class="waiting-name">{{ p.name }}</span>
         @if (p.done) {
@@ -26,6 +29,6 @@
   </ul>
 
   @if (secondsLeft() !== null) {
-    <p class="waiting-time">{{ secondsLeft() }}s left</p>
+    <p class="waiting-time jc-tabular">{{ secondsLeft() }}s left</p>
   }
 </div>
