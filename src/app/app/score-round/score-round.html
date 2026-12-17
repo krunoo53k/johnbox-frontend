@@ -1,31 +1,30 @@
-<div class="score-round-container" data-testid="score-round">
-  <div class="score-round-card">
-    <h1 class="title">Round {{ roundNumber() }} Results</h1>
+<div class="jc-screen jc-screen--top score-round-screen" data-testid="score-round">
+  <main class="score-round-card jc-pop">
+    <h1 class="jc-sign title">Round {{ roundNumber() }} Results</h1>
 
     <!-- Timer bar -->
-    <div class="timer-bar">
-      <div
-        class="timer-fill"
-        [style.width.%]="timerProgress()"
-      ></div>
-      <span class="timer-text">{{ timerSeconds() }}s</span>
+    <div class="timer-row">
+      <div class="jc-timer" [class.jc-timer--urgent]="timerSeconds() <= 2">
+        <div class="jc-timer-fill" [style.width.%]="timerProgress()"></div>
+      </div>
+      <span class="timer-text jc-tabular">{{ timerSeconds() }}s</span>
     </div>
 
     <!-- Player scores -->
-    <div class="scores-section">
-      <h2 class="section-title">Standings</h2>
+    <section class="scores-section">
+      <h2 class="jc-sign section-title">Standings</h2>
       <jc-score-display
         [scores]="finalScores()"
         [showRank]="true"
         [showPreviousScore]="true"
         [roundPointsMap]="roundPoints()"
       />
-    </div>
+    </section>
 
     <!-- Round answers -->
     @if (answers().length > 0) {
-      <div class="answers-section">
-        <h2 class="section-title">Round Answers</h2>
+      <section class="answers-section">
+        <h2 class="jc-sign section-title">Round Answers</h2>
         <div class="answers-list">
           @for (answer of answers(); track answer.id) {
             <div class="answer-row" [class.real-answer]="answer.playerId === ''">
@@ -34,23 +33,28 @@
                 <span class="answer-author">
                   By: {{ playerNameMap()?.get(answer.playerId) ?? 'Unknown' }}
                 </span>
-                <span class="answer-points">
+                <span class="answer-points jc-tabular">
                   +{{ roundPoints()?.[answer.playerId] ?? 0 }} pt{{ (roundPoints()?.[answer.playerId] ?? 0) === 1 ? '' : 's' }}
                 </span>
               } @else {
-                <span class="answer-badge star">Star</span>
+                <span class="jc-chip answer-badge-star">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 2.5l2.95 5.98 6.6.96-4.78 4.65 1.13 6.58L12 17.57l-5.9 3.1 1.13-6.58L2.45 9.44l6.6-.96L12 2.5z"/>
+                  </svg>
+                  Star
+                </span>
               }
             </div>
           }
         </div>
-      </div>
+      </section>
     }
 
     <!-- Host button -->
     @if (gameState.isHost()) {
       <button
-        mat-flat-button
-        class="next-round-btn"
+        type="button"
+        class="jc-btn jc-btn--brass jc-btn--block next-round-btn"
         (click)="nextRound()"
         [disabled]="isAdvancing"
         data-testid="next-round"
@@ -60,11 +64,11 @@
     }
 
     <button
-      mat-stroked-button
-      class="leave-btn"
+      type="button"
+      class="jc-btn jc-btn--quiet jc-btn--block leave-btn"
       (click)="leaveRoom()"
     >
       Leave Room
     </button>
-  </div>
+  </main>
 </div>

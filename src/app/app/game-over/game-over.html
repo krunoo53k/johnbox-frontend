@@ -1,19 +1,31 @@
-<div class="game-over-container">
-  <div class="game-over-card">
-    <h1 class="title">Game Over!</h1>
+<div class="jc-screen game-over-screen">
+  <div class="jc-spotlight" aria-hidden="true"></div>
 
-    <div class="scores-section">
-      <h2 class="section-title">Final Standings</h2>
+  <main class="game-over-card jc-pop">
+    <div class="jc-marquee marquee-top" aria-hidden="true"></div>
+
+    <svg class="trophy-big" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M8 21h8"/>
+      <path d="M12 17v4"/>
+      <path d="M7 4h10v6a5 5 0 0 1-10 0V4z"/>
+      <path d="M7 6H4v1a3 3 0 0 0 3 3"/>
+      <path d="M17 6h3v1a3 3 0 0 1-3 3"/>
+    </svg>
+
+    <h1 class="jc-sign title">Game Over!</h1>
+
+    <section class="scores-section">
+      <h2 class="jc-sign section-title">Final Standings</h2>
       <jc-score-display
         [scores]="finalScores()"
         [showRank]="true"
       />
-    </div>
+    </section>
 
     @if (gameState.isHost()) {
       <button
-        mat-flat-button
-        class="play-again-btn"
+        type="button"
+        class="jc-btn jc-btn--primary jc-btn--block play-again-btn"
         (click)="playAgain()"
         data-testid="play-again"
       >
@@ -22,11 +34,11 @@
     }
 
     <button
-      mat-stroked-button
-      class="leave-btn"
+      type="button"
+      class="jc-btn jc-btn--quiet jc-btn--block leave-btn"
       (click)="leaveRoom()"
     >
       Leave Room
     </button>
-  </div>
+  </main>
 </div>
